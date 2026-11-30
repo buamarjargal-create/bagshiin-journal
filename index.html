@@ -303,9 +303,31 @@ function letter(p){ if(p==null) return '—'; for(const s of S.settings.scale) i
 function levelIdx(p){ if(p==null) return -1; return p>=90?4 : p>=80?3 : p>=70?2 : p>=60?1 : 0; }
 function calc(c, st, t){
   const as = termAs(c, t); const per = {}; let tw=0, acc=0;
+  const elect = c.kind==='Сонгон';
   for(const cat of S.settings.cats){
     let got=0, max=0;
-    for(const a of as) if(a.cat===cat.id){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
+    const cas = as.filter(a => a.cat===cat.id);
+    if(elect && !cas.length && /ирц/i.test(cat.name)){
+      // Сонгон: «Ирц» ангилалд үнэлгээ байхгүй бол 7 хоногийн ирцийн хувийг (3 цаг = 100%) авна
+      const ap = attOf(c, st, t).pct; if(ap!=null){ got = ap; max = 100; }
+    } else if(elect){
+      // Сонгон: 7 хоног бүрийн бүтэн оноо = сорил 1 удаа, бусад нь 3 удаа (жишээ: идэвх 3×3=9, гэрийн даалгавар 3×2=6, дэвтэр 3×5=15).
+      // Ирсэн өдрүүдийн оноог нэмнэ; дутуу ирвэл оноо нь хувь тэнцүүлэн буурна. Тэр 7 хоногт огт ирээгүй бол тооцохгүй.
+      const wk = {};
+      for(const a of cas) (wk[weekKey(a.date||'')] ||= []).push(a);
+      for(const k in wk){
+        const list = wk[k];
+        if(absentOn(list[0], st.id)) continue;
+        const held = list.some(a => Object.values((S.scores||{})[a.id]||{}).some(x => x!==undefined && x!==null && x!==''));
+        if(!held) continue;
+        const vals = list.map(a => { const v = ((excusedOn(a, st.id) ? (S.mk||{}) : S.scores)[a.id]||{})[st.id]; return v===undefined || v===null || v==='' ? 0 : +v; });
+        const unit = Math.max(...list.map(a => +a.max||0));
+        if(cat.id==='sor'){ got += Math.max(0, ...vals); max += unit; }
+        else { const wmax = unit*3; got += Math.min(vals.reduce((x,y) => x+y, 0), wmax); max += wmax; }
+      }
+    } else {
+      for(const a of cas){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
+    }
     per[cat.id] = max>0 ? got/max*100 : null;
     if(max>0 && +cat.w>0){ tw += +cat.w; acc += per[cat.id]*cat.w; }
   }
