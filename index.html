@@ -311,12 +311,12 @@ function calc(c, st, t){
       // Сонгон: «Ирц» ангилалд үнэлгээ байхгүй бол 7 хоногийн ирцийн хувийг (3 цаг = 100%) авна
       const ap = attOf(c, st, t).pct; if(ap!=null){ got = ap; max = 100; }
     } else if(elect){
-      // Сонгон: 7 хоног бүрийн бүтэн оноо = сорил 1 удаа, бусад нь 3 удаа (жишээ: идэвх 3×3=9, гэрийн даалгавар 3×2=6, дэвтэр 3×5=15).
+      // Сонгон: 7 хоног бүрийн бүтэн оноо = сорил 1 удаа, бусад нь perWeek удаа (10 сонгон: идэвх 3×3=9, ГД 3×2=6, дэвтэр 3×5=15; 11 сонгон: 2 удаа).
       // Ирсэн өдрүүдийн оноог нэмнэ; дутуу ирвэл оноо нь буурна; ирээгүй 7 хоног 0. Хуваарь нь ELECT_END хүртэлх бүх 7 хоног.
       // 100-аас хасах: дууссан 7 хоногт авч чадаагүй оноо хасагдана; явагдаж буй 7 хоногт зөвхөн бичигдсэн онооны дутуу хасагдана.
       const W = electWeeks(c, t);
       const unit = cas.length ? Math.max(...cas.map(a => +a.max||0)) : 0;
-      const wmax = cat.id==='sor' ? unit : unit*3;
+      const wmax = cat.id==='sor' ? unit : unit*perWeek(c);
       const wk = {};
       for(const a of cas) (wk[weekKey(a.date||'')] ||= []).push(a);
       let lost = 0;
@@ -354,6 +354,8 @@ function electWeeks(c, t){
   for(let k = weekKey(ds[0]); k <= end; ){ out.push(k); const x = new Date(k+'T12:00'); x.setDate(x.getDate()+7); k = x.toISOString().slice(0,10); }
   return out;
 }
+// Сонгон: 7 хоногт хэдэн удаа ордог (10 сонгон 3, 11 сонгон 2). Анги дээр perWeek-ээр тохируулна.
+const perWeek = c => +(c && c.perWeek) || 3;
 // 7 хоног дууссан эсэх (тэр 7 хоногийн баасан эсвэл ELECT_END өнгөрсөн)
 function weekDone(k){ const x = new Date(k+'T12:00'); x.setDate(x.getDate()+4); let e = x.toISOString().slice(0,10); if(e > ELECT_END) e = ELECT_END; return e < today(); }
 function attOf(c, st, t){
@@ -366,7 +368,8 @@ function attOf(c, st, t){
       if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++;
       const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : 1); }
     const W = electWeeks(c, t);
-    const pct = W.length ? 100 - W.reduce((sum,k) => sum + (weekDone(k) ? 3 - Math.min(wk[k]||0,3) : 0), 0) / (3*W.length) * 100 : null;
+    const nw = perWeek(c);
+    const pct = W.length ? 100 - W.reduce((sum,k) => sum + (weekDone(k) ? nw - Math.min(wk[k]||0,nw) : 0), 0) / (nw*W.length) * 100 : null;
     return {n, т, ч, ө, х, pct};
   }
   for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
