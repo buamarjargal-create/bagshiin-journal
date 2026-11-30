@@ -298,7 +298,7 @@ const weekAtt = (a, sid) => { const days = S.att[a.classId]||{}; const wk = week
 const absentOn = (a, sid) => isElect(a) ? !weekAtt(a, sid) : attMark(a, sid)==='т';
 const excusedOn = (a, sid) => ['ч','ө'].includes(attMark(a, sid));
 // Ч/Ө: анхдагч 0; нөхөж өгсөн оноог S.mk-д тусад нь хадгална
-const sc = (aid, sid) => { const a = S.assessments.find(x => x.id===aid); if(absentOn(a, sid)) return isElect(a) ? null : 0; const v = ((excusedOn(a, sid) ? (S.mk||{}) : S.scores)[aid]||{})[sid]; const n = v===undefined || v===null || v==='' ? null : +v; return n==null && excusedOn(a, sid) ? 0 : n; };
+const sc = (aid, sid) => { const a = S.assessments.find(x => x.id===aid); if(absentOn(a, sid)) return isElect(a) ? null : 0; const v = ((excusedOn(a, sid) ? (S.mk||{}) : S.scores)[aid]||{})[sid]; const n = v===undefined || v===null || v==='' ? null : +v; if(n==null && (excusedOn(a, sid) || (isElect(a) && a.cat==='sor'))) return 0; return n; };
 function letter(p){ if(p==null) return '—'; for(const s of S.settings.scale) if(p >= s.min) return s.l; return S.settings.scale.at(-1).l; }
 function levelIdx(p){ if(p==null) return -1; return p>=90?4 : p>=80?3 : p>=70?2 : p>=60?1 : 0; }
 function calc(c, st, t){
