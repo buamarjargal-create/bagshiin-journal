@@ -313,19 +313,22 @@ function calc(c, st, t){
     } else if(elect){
       // Сонгон: 7 хоног бүрийн бүтэн оноо = сорил 1 удаа, бусад нь 3 удаа (жишээ: идэвх 3×3=9, гэрийн даалгавар 3×2=6, дэвтэр 3×5=15).
       // Ирсэн өдрүүдийн оноог нэмнэ; дутуу ирвэл оноо нь буурна; ирээгүй 7 хоног 0. Хуваарь нь ELECT_END хүртэлх бүх 7 хоног.
+      // 100-аас хасах: дууссан 7 хоногт авч чадаагүй оноо хасагдана; явагдаж буй 7 хоногт зөвхөн бичигдсэн онооны дутуу хасагдана.
       const W = electWeeks(c, t);
       const unit = cas.length ? Math.max(...cas.map(a => +a.max||0)) : 0;
       const wmax = cat.id==='sor' ? unit : unit*3;
       const wk = {};
       for(const a of cas) (wk[weekKey(a.date||'')] ||= []).push(a);
+      let lost = 0;
       for(const k of W){
         max += wmax;
         const list = wk[k] || [];
-        const vals = list.map(a => { const v = ((excusedOn(a, st.id) ? (S.mk||{}) : S.scores)[a.id]||{})[st.id]; return v===undefined || v===null || v==='' ? 0 : +v; });
-        if(!vals.length) continue;
-        if(cat.id==='sor') got += Math.max(0, ...vals);
-        else got += Math.min(vals.reduce((x,y) => x+y, 0), wmax);
+        const ent = list.map(a => ({a, v: ((excusedOn(a, st.id) ? (S.mk||{}) : S.scores)[a.id]||{})[st.id]})).filter(x => !(x.v===undefined || x.v===null || x.v==='')).map(x => ({m:+x.a.max, v:+x.v}));
+        const gotK = !ent.length ? 0 : cat.id==='sor' ? Math.max(...ent.map(x => x.v)) : Math.min(ent.reduce((s,x) => s+x.v, 0), wmax);
+        if(weekDone(k)) lost += wmax - gotK;
+        else if(ent.length) lost += Math.max(0, (cat.id==='sor' ? unit : Math.min(ent.reduce((s,x) => s+x.m, 0), wmax)) - gotK);
       }
+      got = max - lost;
     } else {
       for(const a of cas){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
     }
@@ -341,7 +344,7 @@ function calc(c, st, t){
 }
 // Долоо хоногийн эхлэл (даваа)
 const weekKey = d => { const x = new Date(d+'T12:00'); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x.toISOString().slice(0,10); };
-// Сонгон: дүн 11.23-аас энэ өдөр хүртэлх бүх 7 хоногоор бодогдоно (бүгдийг авсан бол энэ өдөр 100%)
+// Сонгон: дүн 11.23-аас энэ өдөр хүртэлх бүх 7 хоногоор бодогдоно; 100-аас эхэлж, алдсан оноо хасагдана
 const ELECT_END = '2026-12-17';
 function electWeeks(c, t){
   const ds = termAs(c, t).map(a => a.date).filter(Boolean);
@@ -351,6 +354,8 @@ function electWeeks(c, t){
   for(let k = weekKey(ds[0]); k <= end; ){ out.push(k); const x = new Date(k+'T12:00'); x.setDate(x.getDate()+7); k = x.toISOString().slice(0,10); }
   return out;
 }
+// 7 хоног дууссан эсэх (тэр 7 хоногийн баасан эсвэл ELECT_END өнгөрсөн)
+function weekDone(k){ const x = new Date(k+'T12:00'); x.setDate(x.getDate()+4); let e = x.toISOString().slice(0,10); if(e > ELECT_END) e = ELECT_END; return e < today(); }
 function attOf(c, st, t){
   const days = S.att[c.id]||{}; let n=0, т=0, ч=0, ө=0, х=0;
   if(c.kind==='Сонгон'){
@@ -361,7 +366,7 @@ function attOf(c, st, t){
       if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++;
       const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : 1); }
     const W = electWeeks(c, t);
-    const pct = W.length ? W.reduce((sum,k) => sum + Math.min(wk[k]||0,3), 0) / (3*W.length) * 100 : null;
+    const pct = W.length ? 100 - W.reduce((sum,k) => sum + (weekDone(k) ? 3 - Math.min(wk[k]||0,3) : 0), 0) / (3*W.length) * 100 : null;
     return {n, т, ч, ө, х, pct};
   }
   for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
