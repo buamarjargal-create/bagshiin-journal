@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Багшийн журнал</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233e6fa3'/%3E%3Cpath d='M20 44c0-14 10-24 26-26-2 16-12 26-26 26z' fill='%23f7f5f0'/%3E%3Cpath d='M20 44l16-16' stroke='%233e6fa3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  /* Сүүн зөөлөн цэнхэр + цагаан */
+  --bg:#EEF4FA; --card:#FFFFFF; --ink:#1E2B3A; --muted:#66788C; --line:#D9E4EF;
+  --teal:#3E6FA3; --teal-d:#2F5A88; --teal-l:#E3EDF8;
+  --sage:#4F8C6B; --sage-l:#E2F0E8; --coral:#B9534A; --coral-l:#FBE8E5;
+  --sand:#A77A22; --sand-l:#FAF0DA; --sky:#3E6FA3; --sky-l:#E3EDF8; --lav:#6159A0; --lav-l:#ECEAF7;
+  --soft:#F4F8FC; --day:#F1F6FC; --dayline:#BCD0E6; --r:12px;
+  --shadow:0 1px 2px rgba(30,43,58,.05),0 2px 10px rgba(30,43,58,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--teal-l)}
+.app{display:flex;gap:22px;padding:22px;min-height:100vh;align-items:flex-start}
+.side{position:sticky;top:22px;flex:none;width:96px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:calc(100vh - 44px)}
+.side .logo{width:44px;height:44px;border-radius:10px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.side .logo svg{width:24px;height:24px}
+nav{display:flex;flex-direction:column;gap:4px;width:100%}
+nav button{border:0;background:transparent;padding:10px 4px;border-radius:8px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;width:100%;transition:background .15s,color .15s}
+nav button svg{width:21px;height:21px}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button.on{background:var(--teal);color:#fff;font-weight:600}
+.wrap{flex:1;min-width:0;padding:8px 8px 24px;min-height:calc(100vh - 44px)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.htitle{font-weight:700;font-size:15px;letter-spacing:.1px}
+.htitle small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.pick{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=text],input[type=date],input[type=number],textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+select{cursor:pointer}
+select:focus,input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+main{max-width:1320px}
+@media(max-width:760px){.app{flex-direction:column;padding:10px;gap:10px}.side{position:static;width:100%;min-height:0;flex-direction:row;padding:8px;border-radius:12px;overflow-x:auto}.side .logo{display:none}nav{flex-direction:row}nav button{min-width:68px}.wrap{padding:6px}}
+h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-.2px}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.cls{cursor:default;transition:transform .15s,box-shadow .15s}
+.cls:hover{transform:translateY(-2px)}
+.cls .nm{font-size:20px;font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;background:var(--sage-l);color:var(--teal-d);margin-left:6px;vertical-align:middle;font-weight:700}
+.tag.el{background:var(--lav-l);color:var(--lav)}
+.kv{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
+.kv b{color:var(--ink);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 15px;border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:600;transition:all .15s}
+.btn:hover{border-color:#BCD0E6;background:#fff}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(62,111,163,.22)}
+.btn.pri:hover{background:var(--teal-d)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--soft)}
+.btn.dan{color:var(--coral)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid #E7EEF6;text-align:left;white-space:nowrap}
+th{font-size:12px;color:#4A5D72;font-weight:600;background:var(--soft);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+.tw{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.tw table th:first-child,.tw table td:first-child{position:sticky;left:0;background:inherit;z-index:1}
+.tw tr{background:var(--card)}
+.tw tbody tr:nth-child(even){background:#FAFCFE}
+.tw tbody tr:hover{background:#EAF2FA}
+.tw tbody tr:last-child td{border-bottom:0}
+.tw thead tr{background:var(--soft)}
+.tw thead th{z-index:2;border-bottom:1px solid var(--line)}
+.tw thead th:first-child{z-index:3}
+.tw td:first-child{font-weight:600}
+.subcl{color:var(--muted);font-size:12px;margin-left:4px;font-weight:500}
+input.sc{width:50px;text-align:center;padding:5px 4px;border-radius:6px;border:1px solid transparent;background:#F1F6FB;font-weight:700;font-variant-numeric:tabular-nums;transition:background .12s,border-color .12s}
+input.sc:hover{border-color:#BCD0E6;background:#fff}
+input.sc:focus{background:#fff}
+input.sc.bad{border-color:var(--coral);background:var(--coral-l)}
+input.sc.abs{background:var(--coral-l);color:var(--coral);cursor:not-allowed;opacity:1}
+input.sc.exc{border:1px dashed var(--coral);color:var(--coral)}
+.ah{cursor:pointer;line-height:1.25}
+.tw td.dg1,.tw th.dg1{background-color:rgba(62,111,163,.055)}
+.tw td.ds,.tw th.ds{border-left:2px solid var(--dayline)}
+.tw thead tr.grp th{height:36px;padding:6px 10px;background:var(--teal-l);color:var(--teal-d);font-size:12.5px;font-weight:700;border-bottom:1px solid var(--dayline)}
+.tw thead tr.grp th.dg1{background:#D6E4F3}
+.tw thead tr.grp th .wd{font-weight:500;color:#4A6C92;margin-left:4px}
+.tw thead tr.sub2 th{top:36px}
+.tw thead tr.grp th[rowspan]{vertical-align:bottom;background:var(--soft);color:#4A5D72}
+.ah:hover{color:var(--ink)}
+.ah .t{display:block;color:var(--ink);font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.ah .m{font-size:11px}
+.pill{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px}
+.L-A{background:var(--sage-l);color:#4E7A55}.L-B{background:var(--sky-l);color:#4A6E8F}.L-C{background:var(--sand-l);color:#8A6A1F}.L-D{background:var(--lav-l);color:#6E5A92}.L-F{background:var(--coral-l);color:#A8573D}.L-x{background:#EDF3F9;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--muted);border-right:1px solid var(--line);font-size:13px}
+.seg button:last-child{border-right:0}
+.seg button.on.p{background:var(--sage-l);color:#4E7A55;font-weight:700}
+.seg button.on.х{background:var(--sand-l);color:#8A6A1F;font-weight:700}
+.seg button.on.ч{background:var(--sky-l);color:#4A6E8F;font-weight:700}
+.seg button.on.ө{background:var(--lav-l);color:#6E5A92;font-weight:700}
+.seg button.on.т{background:var(--coral-l);color:#A8573D;font-weight:700}
+.mk{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:7px;font-size:12px;font-weight:700;text-align:center}
+.mk.х{background:var(--sand-l);color:#8A6A1F}.mk.ч{background:var(--sky-l);color:#4A6E8F}.mk.ө{background:var(--lav-l);color:#6E5A92}.mk.т{background:var(--coral-l);color:#A8573D}
+.mk.p{color:#C2CFDD}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow)}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:110px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--muted)}
+.bar i{display:block;width:100%;border-radius:10px 10px 5px 5px;min-height:3px}
+.bar b{color:var(--ink);font-weight:700}
+.lvl{font-size:12px;color:var(--muted)}
+.lvl b{font-weight:700;color:var(--ink)}
+.up{color:#4E7A55}.down{color:#A8573D}
+.banner{background:var(--sand-l);border:1px solid #EAD9AE;color:#7A5C22;border-radius:8px;padding:10px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.modal{position:fixed;inset:0;background:rgba(30,43,58,.30);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .box{background:var(--card);border-radius:8px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(30,43,58,.18)}
+.modal .box.wide{width:min(760px,100%)}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-size:12px;color:var(--muted);font-weight:600}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hint{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.two{grid-template-columns:1fr}.pick{margin-left:0}}
+/* Хуваарь */
+.wk{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:14px;min-width:1000px}
+.wkx{overflow-x:auto;padding-bottom:4px}
+.day{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dh{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:13px 15px}
+.dh b{font-size:17px;font-weight:700}
+.dh span{float:right;font-size:12px;color:var(--muted);margin-top:3px}
+.dh small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.day.today .dh{background:var(--teal);border-color:var(--teal);color:#fff}
+.day.today .dh span,.day.today .dh small{color:#DCE8F5}
+.les{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:11px;cursor:pointer;text-align:left;width:100%;transition:border-color .15s,transform .15s,box-shadow .15s;box-shadow:var(--shadow)}
+.les:hover{border-color:#BCD0E6;transform:translateY(-2px)}
+.les .tm{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.les .tm i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:3px 9px}
+.les .who{display:flex;align-items:center;gap:10px}
+.les .who > span{flex:none;width:40px;height:40px;border-radius:8px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.les .who b{display:block;font-size:15px}
+.les .who small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.les .ft{border-top:1px dashed var(--line);padding-top:9px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.les.now{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-l)}
+.bell div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.bell div:last-child{border-bottom:0}
+.bell b{font-variant-numeric:tabular-nums}
+.todayrow{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-bottom:18px}
+/* Student card */
+.scard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--card);page-break-inside:avoid;break-inside:avoid;margin-bottom:16px}
+.scard .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.scard .who{font-size:18px;font-weight:700}
+.scard .big{font-size:30px;font-weight:700;text-align:right;line-height:1}
+.scard table td,.scard table th{padding:5px 6px}
+.path{display:flex;gap:4px;margin:12px 0 6px}
+.path span{flex:1;text-align:center;font-size:11px;padding:6px 2px;border-radius:10px;background:#EDF3F9;color:var(--muted)}
+.path span.on{background:var(--sage);color:#fff;font-weight:700}
+.path span.done{background:var(--sage-l);color:#4E7A55}
+.cmt{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;min-height:40px;white-space:pre-wrap}
+/* Projector */
+#proj{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px}
+#proj .t{font-size:clamp(22px,3vw,40px);font-weight:700;margin-bottom:6px}
+#proj .s{color:var(--muted);font-size:clamp(14px,1.6vw,22px);margin-bottom:30px}
+#proj .plants{display:flex;gap:clamp(12px,3vw,48px);align-items:flex-end;height:50vh;width:min(1100px,100%)}
+#proj .pl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+#proj .pl .c{font-size:clamp(22px,3vw,44px);font-weight:700}
+#proj .pl .stem{width:60%;border-radius:8px 24px 8px 8px;background:var(--sage);opacity:.9;min-height:8px;transition:height .8s}
+#proj .pl .n{margin-top:10px;font-size:clamp(13px,1.5vw,20px);text-align:center}
+#proj .avg{margin-top:36px;font-size:clamp(16px,2vw,26px);color:var(--muted)}
+#proj .avg b{color:var(--ink)}
+#proj .x{position:absolute;top:16px;right:20px}
+#printArea{display:none}
+@media print{
+  body.printing > *:not(#printArea){display:none !important}
+  body.printing #printArea{display:block}
+  body{background:#fff}
+  .scard{border-color:#ccc}
+  @page{margin:14mm}
+  .noprint{display:none !important}
+  body.printing-sum header,body.printing-sum .side,body.printing-sum .noprint{display:none !important}
+  body.printing-sum .app{display:block;padding:0}body.printing-sum .wrap{border:0;padding:0;background:#fff}
+  body.printing-sum main{padding:0;max-width:none}
+  body.printing-sum .tw{max-height:none;overflow:visible;border:0;box-shadow:none}
+  body.printing-sum th{position:static}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#2F5A88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C10 4 5 9 5 16c0 1.4.3 2.7.8 4M5.8 20C8 14 12 10 17 8"/></svg></div>
+  <nav id="nav" aria-label="Үндсэн цэс"></nav>
+</aside>
+<div class="wrap">
+<header>
+  <div class="htitle">Багшийн журнал<small id="hdrSub"></small></div>
+  <div class="pick">
+    <select id="selClass" title="Анги"></select>
+    <select id="selTerm" title="Улирал"></select>
+  </div>
+</header>
+<main id="main"></main>
+</div>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== Өгөгдөл ================== */
+const KEY = 'bagsh-journal-v1';
+const LEVELS = ['Эс','Эд','Эрхтэн','Эрхтэн тогтолцоо','Организм'];
+const ATT = [
+  {k:'',  l:'Ирсэн',   c:'p'},
+  {k:'х', l:'Хоцорсон',c:'х'},
+  {k:'ч', l:'Чөлөөтэй',c:'ч'},
+  {k:'ө', l:'Өвчтэй',  c:'ө'},
+  {k:'т', l:'Тасалсан',c:'т'}
+];
+let S;
+const uid = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmt = (v, d=0) => v==null || isNaN(v) ? '—' : (Math.round(v*10**d)/10**d).toString();
+const mnSort = (a,b) => a.localeCompare(b,'mn');
+const givenName = n => String(n||'').replace(/^\s*\S{1,3}\.\s*/,'');
+const nameSort = (a,b) => mnSort(givenName(a.name),givenName(b.name)) || mnSort(a.name,b.name);
+
+function seed(){
+  const mk = (name, kind, grade, list) => ({id:uid(), name, kind, grade, students:(list||[]).map(([n,sub]) => ({id:uid(), name:n, sub:sub||''}))});
+  const g = (sub, names) => names.map(n => [n, sub]);
+  const e10 = [
+    ...g('10а',['Б. Мөнхбат','Содномиш']),
+    ...g('10б',['Төгөлдөр','Д. Саруул','Н. Дөлгөөн','Эрдэнэ','Баттүшиг']),
+    ...g('10д',['М. Мишээл','Э. Хүслэн','Ангараг','Ихбаяр','Маралжин','Тэргэл','Ариунболд','М. Үжин','Г. Бүжин','Э. Сарангэрэл','А. Амарзаяа','Э. Хүслэн (2)','А. Анхмаа','Б. Энхжин','Б. Төгсбаяр','О. Уранзаяа','О. Наранхүү']),
+    ...g('10е',['Б. Нандин','Г. Бөртэ','Эмүжин','Б. Мөнхзул','И. Мөнхжаргал','Сар-Уул'])
+  ];
+  const e11 = [
+    ...g('11а',['Цэцэнбилэг (?)','Билэгжаргал','Цэлмэг','Пүрэвочир','Анар']),
+    ...g('11б',['Билэгт','Анужин','Сувд-Эрдэнэ','Санчир','Анар-Цэцэг']),
+    ...g('11в',['Батхишиг','Төгсочир','Мөнхтүшиг','Дөлгөөн','Санчир','Азжаргал','Сүлд-Эрдэнэ','Учрал','Б. Ганбат']),
+    ...g('11г',['Санчир','М. Сондор','Мөнххүслэн','А. Энхжин','Энхцэцэг','Ганцолмон','Хан-Эрдэнэ','Баяржаргал','Золзаяа','Мишээл'])
+  ];
+  const classes = [
+    mk('10 сонгон','Сонгон',10,e10),
+    mk('11 сонгон','Сонгон',11,e11),
+    mk('10А','Үндсэн',10), mk('10В','Үндсэн',10), mk('10Е','Үндсэн',10),
+    mk('11А','Үндсэн',11), mk('11Г','Үндсэн',11)
+  ];
+  return {
+    version:1,
+    settings:{
+      teacher:'Б. Амаржаргал', school:'НЕБ 157-р сургууль', subject:'Биологи', year:'2026–2027', terms:3,
+      cats:[
+        {id:'yv', name:'Явц, даалгавар', w:30},
+        {id:'lab',name:'Лаборатори, дадлага', w:20},
+        {id:'sor',name:'Сорил, шалгалт', w:40},
+        {id:'idv',name:'Идэвх, оролцоо', w:10}
+      ],
+      scale:[{l:'A',min:90},{l:'B',min:80},{l:'C',min:70},{l:'D',min:60},{l:'F',min:0}],
+      fun:true, lastBackup:0
+    },
+    classes, assessments:[], scores:{}, att:{}, comments:{},
+    ui:{view:'home', classId:classes[0].id, term:1, date:today(), sort:'name'}
+  };
+}
+function load(){
+  try{ const t = localStorage.getItem(KEY); if(t){ S = JSON.parse(t); fix(); return; } }catch(e){}
+  S = seed(); save();
+}
+function fix(){
+  S.ui = S.ui || {}; S.ui.view ||= 'home'; S.ui.term ||= 1; S.ui.date ||= today(); S.ui.sort ||= 'name';
+  if(!S.classes.find(c => c.id===S.ui.classId)) S.ui.classId = S.classes[0]?.id;
+  S.scores ||= {}; S.mk ||= {}; S.att ||= {}; S.comments ||= {}; S.assessments ||= [];
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Хадгалж чадсангүй — нөөц файлаа татаж аваарай'); }
+}
+
+/* ================== Тооцоо ================== */
+const cls = () => S.classes.find(c => c.id===S.ui.classId);
+const termAs = (c, t) => S.assessments.filter(a => a.classId===c.id && a.term===t).sort((a,b) => (a.date||'').localeCompare(b.date||'') || 0);
+// Тасалсан (Т), чөлөөтэй (Ч), өвчтэй (Ө) сурагчийн тухайн өдрийн бүх оноо автоматаар 0
+const attMark = (a, sid) => { const r = a && a.date && (S.att[a.classId]||{})[a.date]; return (r && r.m && r.m[sid]) || ''; };
+// Сонгон: сурагч тухайн долоо хоногт ЯМАР Ч өдөр суусан бол тэр долоо хоногийн үнэлгээнд тооцогдоно
+const isElect = a => { const c = a && S.classes.find(x => x.id===a.classId); return !!(c && c.kind==='Сонгон'); };
+const weekAtt = (a, sid) => { const days = S.att[a.classId]||{}; const wk = weekKey(a.date); return Object.keys(days).some(d => weekKey(d)===wk && !['т','ч','ө'].includes((days[d].m||{})[sid])); };
+const absentOn = (a, sid) => isElect(a) ? !weekAtt(a, sid) : attMark(a, sid)==='т';
+const excusedOn = (a, sid) => ['ч','ө'].includes(attMark(a, sid));
+// Ч/Ө: анхдагч 0; нөхөж өгсөн оноог S.mk-д тусад нь хадгална
+const sc = (aid, sid) => { const a = S.assessments.find(x => x.id===aid); if(absentOn(a, sid)) return isElect(a) ? null : 0; const v = ((excusedOn(a, sid) ? (S.mk||{}) : S.scores)[aid]||{})[sid]; const n = v===undefined || v===null || v==='' ? null : +v; return n==null && excusedOn(a, sid) ? 0 : n; };
+function letter(p){ if(p==null) return '—'; for(const s of S.settings.scale) if(p >= s.min) return s.l; return S.settings.scale.at(-1).l; }
+function levelIdx(p){ if(p==null) return -1; return p>=90?4 : p>=80?3 : p>=70?2 : p>=60?1 : 0; }
+function calc(c, st, t){
+  const as = termAs(c, t); const per = {}; let tw=0, acc=0;
+  for(const cat of S.settings.cats){
+    let got=0, max=0;
+    for(const a of as) if(a.cat===cat.id){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
+    per[cat.id] = max>0 ? got/max*100 : null;
+    if(max>0 && +cat.w>0){ tw += +cat.w; acc += per[cat.id]*cat.w; }
+  }
+  const total = tw>0 ? acc/tw : null;
+  // ахиц: сүүлийн 2 үнэлгээ
+  const done = as.filter(a => sc(a.id, st.id)!=null);
+  let trend = null;
+  if(done.length>=2){ const a1 = done.at(-2), a2 = done.at(-1); trend = sc(a2.id,st.id)/a2.max*100 - sc(a1.id,st.id)/a1.max*100; }
+  return {per, total, L:letter(total), lvl:levelIdx(total), trend, n:done.length};
+}
+// Долоо хоногийн эхлэл (даваа)
+const weekKey = d => { const x = new Date(d+'T12:00'); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x.toISOString().slice(0,10); };
+function attOf(c, st, t){
+  const days = S.att[c.id]||{}; let n=0, т=0, ч=0, ө=0, х=0;
+  if(c.kind==='Сонгон'){
+    // Сонгон: 7 хоногт 3 цаг суух ёстой. Долоо хоног бүрт суусан цагийг 3-т хязгаарлаж,
+    // долоо хоногуудын дундажийг ирцийн хувь болгоно. Т, Ч, Ө тэмдэглэгдсэн цаг тооцогдохгүй.
+    const wk = {};
+    for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id];
+      if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++;
+      const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : 1); }
+    const ws = Object.values(wk);
+    const pct = ws.length ? ws.reduce((sum,v) => sum + Math.min(v,3)/3*100, 0) / ws.length : null;
+    return {n, т, ч, ө, х, pct};
+  }
+  for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
+  return {n, т, ч, ө, х, pct: n ? (n-т-ч-ө)/n*100 : null};
+}
+function sortedStudents(c){
+  const arr = [...c.students];
+  if(S.ui.sort==='name') arr.sort(nameSort);
+  if(S.ui.sort==='sub') arr.sort((a,b) => mnSort(a.sub||'',b.sub||'') || nameSort(a,b));
+  if(S.ui.sort==='total') arr.sort((a,b) => (calc(c,b,S.ui.term).total??-1) - (calc(c,a,S.ui.term).total??-1));
+  return arr;
+}
+
+/* ================== Shell ================== */
+const VIEWS = [['home','Нүүр'],['sched','Хуваарь'],['att','Ирц'],['grades','Дүн'],['sum','Нэгтгэл'],['students','Сурагчид'],['settings','Тохиргоо']];
+const ICON = {
+  home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  sched:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  att:'<path d="M5 12l4 4 10-10"/>',
+  grades:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  sum:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  students:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.7 2.8 2.4 3 5.2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
+
+/* ================== Хичээлийн хуваарь ================== */
+// [гараг 1-5, эхлэх, дуусах, хэддүгээр цаг, ангийн нэр, тоот]
+const SCHED = [
+  [1,'11:55','13:25','5–6-р цаг','10 сонгон','212 тоот'],
+  [1,'14:15','15:50','','11 сонгон','201 тоот'],
+  [2,'09:40','11:15','3–4-р цаг','10 сонгон Мягмар','212 тоот'],
+  [3,'08:00','08:45','1-р цаг','11Г',''],
+  [3,'09:40','11:15','3–4-р цаг','10Е',''],
+  [3,'13:30','15:00','7–8-р цаг','10А',''],
+  [4,'09:40','11:15','3–4-р цаг','10Б',''],
+  [4,'11:55','13:25','5–6-р цаг','10 сонгон','212 тоот'],
+  [4,'13:30','15:00','7–8-р цаг','11 сонгон','201 тоот'],
+  [5,'09:40','11:15','3–4-р цаг','11В',''],
+  [5,'13:30','14:15','7-р цаг','11Г','']
+];
+const DAYS = ['Даваа','Мягмар','Лхагва','Пүрэв','Баасан'];
+const BELL = [['1-р цаг','08:00–08:45'],['2-р цаг','08:50–09:35'],['3-р цаг','09:40–10:25'],['4-р цаг','10:30–11:15'],['Их завсарлага','11:15–11:55'],['5–6-р цаг','11:55–13:25'],['7–8-р цаг','13:30–15:00'],['9-р цаг','15:05–15:50']];
+const PAL = [['#E3EDF8','#2F5A88'],['#E6EAF7','#3F4F8F'],['#E0F0F2','#2D6E78'],['#E2F0E8','#3D7558'],['#EEF1F5','#4A5D72'],['#DDEBF7','#28628F'],['#E4F2EF','#2F6B60'],['#ECE9F6','#55508F']];
+const CCOL = {'10 сонгон':0,'11 сонгон':1,'10 сонгон Мягмар':2,'11Г':3,'10Е':4,'10А':5,'10Б':6,'11В':7};
+const colOf = name => PAL[CCOL[name] ?? (Math.abs([...name].reduce((a,ch)=>a+ch.charCodeAt(0),0)) % PAL.length)];
+const shortName = n => /сонгон/.test(n) ? n.replace(/ сонгон.*/,'с') : n;
+const mins = t => { const [h,m] = t.split(':'); return +h*60 + +m; };
+function lesCard(l, now){
+  const [d,a,b,per,name,room] = l; const c = S.classes.find(x => x.name===name);
+  const [bg,fg] = colOf(name); const len = Math.round((mins(b)-mins(a))/45)*45;
+  const sub = [c ? c.kind : '', per, room].filter(Boolean).join(' · ');
+  return `<button class="les ${now?'now':''}" ${c?`onclick="openCls('${c.id}','grades')"`:''} title="Дүн рүү орох">
+    <div class="tm">${a}–${b}<i>${len} мин</i></div>
+    <div class="who"><span style="background:${bg};color:${fg}">${esc(shortName(name))}</span><div><b>${esc(name)}</b><small>${esc(sub)}</small></div></div>
+    <div class="ft"><span>${c ? c.students.length+' сурагч' : 'Журналд алга'}</span><span>${now?'Одоо явагдаж байна':''}</span></div>
+  </button>`;
+}
+function todayInfo(){ const d = new Date(); return {wd: d.getDay(), m: d.getHours()*60 + d.getMinutes()}; }
+function vSched(){
+  const T = todayInfo();
+  const base = new Date(); base.setHours(12,0,0,0); base.setDate(base.getDate() - ((base.getDay()+6)%7));
+  const cols = DAYS.map((dn,i) => {
+    const ls = SCHED.filter(l => l[0]===i+1).sort((x,y) => mins(x[1])-mins(y[1]));
+    const hrs = ls.reduce((s,l) => s + Math.round((mins(l[2])-mins(l[1]))/45), 0);
+    const dd = new Date(base); dd.setDate(base.getDate()+i);
+    const isToday = T.wd===i+1;
+    return `<div class="day ${isToday?'today':''}"><div class="dh"><b>${dn}</b><span>${hrs} цаг</span><small>${dd.getMonth()+1}.${String(dd.getDate()).padStart(2,'0')}${isToday?' · Өнөөдөр':''}</small></div>
+      ${ls.map(l => lesCard(l, isToday && T.m>=mins(l[1]) && T.m<mins(l[2]))).join('')}</div>`;
+  }).join('');
+  const total = SCHED.reduce((s,l) => s + Math.round((mins(l[2])-mins(l[1]))/45), 0);
+  const names = [...new Set(SCHED.map(l => l[4]))];
+  const studs = names.reduce((s,n) => s + (S.classes.find(c => c.name===n)?.students.length||0), 0);
+  return `<h1>Хичээл заах хуваарь</h1>
+    <p class="sub">${esc(S.settings.school)} · ${esc(S.settings.subject)} · Сүүлийн хичээл 12.18</p>
+    <div class="stats">
+      <div class="stat" style="background:var(--teal);border-color:var(--teal);color:#fff"><div class="l" style="color:#DCE8F5">7 хоногт</div><div class="v">${total} цаг</div><div class="l" style="color:#DCE8F5">${SCHED.length} хичээл · ${names.length} бүлэг</div></div>
+      <div class="stat"><div class="l">Нийт сурагч</div><div class="v">${studs}</div><div class="l">Хуваарьт орсон бүлгүүдэд</div></div>
+      <div class="stat"><div class="l">Хичээл бүрт</div><div class="row" style="margin-top:8px;gap:6px"><span class="tag" style="margin:0;background:#F7E1E2;color:#9E4F57">Сорил 5</span><span class="tag" style="margin:0;background:#E1EBF3;color:#4A6E8F">Идэвх 3</span><span class="tag" style="margin:0;background:#F8ECCB;color:#8A6A1F">Гэрийн даалгавар 2</span><span class="tag" style="margin:0">Дэвтэр 5 / 7 хоног</span></div></div>
+    </div>
+    <h2>Долоо хоногийн хуваарь</h2>
+    <div class="wkx"><div class="wk">${cols}</div></div>
+    <p class="hint">Хичээл дээр дарвал тухайн ангийн дүн рүү орно.</p>
+    <div class="card bell" style="max-width:420px;margin-top:18px"><h2 style="margin-bottom:4px">Хонхны хуваарь</h2>${BELL.map(([a,b]) => `<div><span style="color:var(--muted)">${a}</span><b>${b}</b></div>`).join('')}</div>`;
+}
+function todayStrip(){
+  const T = todayInfo();
+  const ls = SCHED.filter(l => l[0]===T.wd).sort((x,y) => mins(x[1])-mins(y[1]));
+  if(!ls.length) return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>Өнөөдөр хичээлгүй</b> <span class="hint">· амрах өдөр</span></span><button class="btn sm" onclick="go('sched')">Хуваарь харах</button></div>`;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Өнөөдрийн хичээл</h2><button class="btn sm ghost" onclick="go('sched')">Бүх хуваарь →</button></div>
+    <div class="todayrow">${ls.map(l => lesCard(l, T.m>=mins(l[1]) && T.m<mins(l[2]))).join('')}</div>`;
+}
+function render(){
+  document.getElementById('hdrSub').textContent = `${S.settings.school} · ${S.settings.subject} · ${S.settings.year}`;
+  document.getElementById('nav').innerHTML = VIEWS.map(([k,l]) => `<button class="${S.ui.view===k?'on':''}" onclick="go('${k}')">${ico(k)}${l}</button>`).join('');
+  const sc = document.getElementById('selClass');
+  sc.innerHTML = S.classes.map(c => `<option value="${c.id}" ${c.id===S.ui.classId?'selected':''}>${esc(c.name)}</option>`).join('');
+  const st = document.getElementById('selTerm');
+  st.innerHTML = Array.from({length:S.settings.terms},(_,i) => `<option value="${i+1}" ${i+1===S.ui.term?'selected':''}>${i+1}-р улирал</option>`).join('');
+  const m = document.getElementById('main');
+  const V = {home:vHome, sched:vSched, att:vAtt, grades:vGrades, sum:vSum, students:vStudents, settings:vSettings}[S.ui.view] || vHome;
+  m.innerHTML = backupBanner() + V();
+  if(S.ui.view==='grades') bindGrades();
+}
+function go(v){ S.ui.view = v; save(); render(); window.scrollTo(0,0); }
+document.getElementById('selClass').onchange = e => { S.ui.classId = e.target.value; save(); render(); };
+document.getElementById('selTerm').onchange = e => { S.ui.term = +e.target.value; save(); render(); };
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
+function backupBanner(){
+  const hasData = S.assessments.length || Object.keys(S.att).length;
+  const days = (Date.now() - (S.settings.lastBackup||0)) / 864e5;
+  if(!hasData || days < 7) return '';
+  return `<div class="banner noprint">🌱 Нөөц хуулбар ${S.settings.lastBackup ? Math.floor(days)+' хоногийн өмнө' : 'хараахан'} хийгдсэн. Өгөгдөл зөвхөн энэ компьютерт хадгалагддаг тул долоо хоногт нэг удаа нөөцлөөрэй.
+    <button class="btn sm pri" onclick="exportJSON()">Нөөц татах</button></div>`;
+}
+
+/* ================== Нүүр ================== */
+function vHome(){
+  const t = S.ui.term;
+  const cards = S.classes.map(c => {
+    const as = termAs(c,t);
+    const tots = c.students.map(s => calc(c,s,t).total).filter(v => v!=null);
+    const avg = tots.length ? tots.reduce((a,b)=>a+b,0)/tots.length : null;
+    const days = Object.keys(S.att[c.id]||{}).filter(d => S.att[c.id][d].term===t).sort();
+    return `<div class="card cls">
+      <div class="nm" style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:40px;height:40px;border-radius:12px;background:${colOf(c.name)[0]};color:${colOf(c.name)[1]};font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">${esc(shortName(c.name))}</span><span>${esc(c.name)}<span class="tag ${c.kind==='Сонгон'?'el':''}">${esc(c.kind)}</span></span></div>
+      <div class="kv">Сурагч <b>${c.students.length}</b></div>
+      <div class="kv">Энэ улирлын үнэлгээ <b>${as.length}</b></div>
+      <div class="kv">Ангийн дундаж <b>${avg==null?'—':fmt(avg,1)+'% · '+letter(avg)}</b></div>
+      <div class="kv">Сүүлд ирц бүртгэсэн <b>${days.length ? days.at(-1).slice(5).replace('-','.') : '—'}</b></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" onclick="openCls('${c.id}','att')">Ирц</button>
+        <button class="btn sm" onclick="openCls('${c.id}','grades')">Дүн</button>
+        <button class="btn sm" onclick="openCls('${c.id}','sum')">Нэгтгэл</button>
+      </div></div>`;
+  }).join('');
+  const d = new Date();
+  const wd = ['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'][d.getDay()];
+  return `<h1>Сайн байна уу${S.settings.teacher? ', '+esc(S.settings.teacher.split(' ').at(-1)) : ''} 🌿</h1>
+    <p class="sub">${d.getMonth()+1}-р сарын ${d.getDate()}, ${wd} гараг · ${S.ui.term}-р улирал</p>
+    ${todayStrip()}
+    <h2>Миний ангиуд</h2>
+    <div class="grid">${cards}</div>
+    <p class="hint">Анги нэмэх, устгах, нэр солих — <a href="#" onclick="go('settings');return false">Тохиргоо</a>. Сурагчдын нэрс оруулах — <a href="#" onclick="go('students');return false">Сурагчид</a>.</p>`;
+}
+function openCls(id, v){ S.ui.classId = id; go(v); }
+
+/* ================== Ирц ================== */
+function vAtt(){
+  const c = cls(); if(!c) return noClass();
+  if(!c.students.length) return noStudents(c);
+  const d = S.ui.date; const day = (S.att[c.id]||{})[d];
+  const list = sortedStudents(c).map((s,i) => {
+    const m = day ? (day.m[s.id]||'') : null;
+    return `<tr><td class="n" style="color:var(--muted)">${i+1}</td><td>${esc(s.name)}${s.sub?`<span class="subcl">${esc(s.sub)}</span>`:''}</td>
+      <td><div class="seg">${ATT.map(a => `<button class="${m!==null && m===a.k ? 'on '+a.c : ''}" onclick="mark('${s.id}','${a.k}')">${a.l}</button>`).join('')}</div></td></tr>`;
+  }).join('');
+  const cnt = day ? ATT.map(a => `${a.l}: <b>${c.students.filter(s => (day.m[s.id]||'')===a.k).length}</b>`).join(' · ') : '';
+  // хураангуй хүснэгт
+  const days = Object.keys(S.att[c.id]||{}).filter(x => S.att[c.id][x].term===S.ui.term).sort();
+  const summary = days.length ? `<div class="tw" style="max-height:60vh"><table><thead><tr><th>Нэр</th>${days.map(x => `<th class="c" style="cursor:pointer" onclick="setDate('${x}')">${x.slice(5).replace('-','.')}</th>`).join('')}<th class="n">Ирц %</th><th class="n">Т</th><th class="n">Ч</th><th class="n">Ө</th><th class="n">Х</th></tr></thead><tbody>
+      ${sortedStudents(c).map(s => { const a = attOf(c,s,S.ui.term);
+        return `<tr><td>${esc(s.name)}</td>${days.map(x => { const m = S.att[c.id][x].m[s.id]||''; return `<td class="c"><span class="mk ${m||'p'}">${m? m.toUpperCase() : '·'}</span></td>`; }).join('')}
+        <td class="n"><b>${fmt(a.pct)}</b></td><td class="n">${a.т||''}</td><td class="n">${a.ч||''}</td><td class="n">${a.ө||''}</td><td class="n">${a.х||''}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="legend"><span><span class="mk p">·</span> ирсэн</span><span><span class="mk х">Х</span> хоцорсон</span><span><span class="mk ч">Ч</span> чөлөөтэй</span><span><span class="mk ө">Ө</span> өвчтэй</span><span><span class="mk т">Т</span> тасалсан</span><span>Ирц % = (бүх цаг − Т − Ч − Ө) ÷ бүх цаг</span></div>`
+    : `<div class="empty">Энэ улиралд ирц бүртгэгдээгүй байна.</div>`;
+  return `<h1>Ирц · ${esc(c.name)}</h1><p class="sub">${S.ui.term}-р улирал · бүртгэсэн цаг: ${days.length}</p>
+    <div class="two">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn sm ghost" onclick="shiftDate(-1)">‹</button>
+          <input type="date" value="${d}" onchange="setDate(this.value)">
+          <button class="btn sm ghost" onclick="shiftDate(1)">›</button>
+          <button class="btn sm" onclick="setDate(today())">Өнөөдөр</button>
+          <span style="flex:1"></span>
+          ${day ? `<button class="btn sm" onclick="allPresent()">Бүгд ирсэн</button><button class="btn sm ghost dan" onclick="delDay()">Устгах</button>`
+                : `<button class="btn sm pri" onclick="startDay()">Энэ өдрийн ирц бүртгэх</button>`}
+        </div>
+        ${day ? `<p class="hint" style="margin:0 0 8px">${cnt}${day.term!==S.ui.term?` · <b>${day.term}-р улиралд</b> бүртгэгдсэн`:''}</p>` : `<p class="hint">Товч дармагц бүгдийг «Ирсэн» гэж бүртгэнэ — дараа нь ирээгүй хүүхдийг л тэмдэглэнэ.</p>`}
+        <table>${list}</table>
+      </div>
+      <div class="card"><h2>Улирлын ирцийн хүснэгт</h2>${summary}</div>
+    </div>`;
+}
+function setDate(d){ S.ui.date = d; save(); render(); }
+function shiftDate(n){ const d = new Date(S.ui.date+'T12:00'); d.setDate(d.getDate()+n); setDate(d.toISOString().slice(0,10)); }
+function ensureDay(){ const c = cls(); S.att[c.id] ||= {}; S.att[c.id][S.ui.date] ||= {term:S.ui.term, m:{}}; return S.att[c.id][S.ui.date]; }
+function startDay(){ ensureDay(); save(); render(); }
+function mark(sid, k){ const day = ensureDay(); if(k) day.m[sid] = k; else delete day.m[sid]; save(); render(); }
+function allPresent(){ ensureDay().m = {}; save(); render(); }
+function delDay(){ if(!confirm('Энэ өдрийн ирцийг устгах уу?')) return; delete S.att[cls().id][S.ui.date]; save(); render(); }
+
+/* ================== Дүн ================== */
+function catName(id){ return (S.settings.cats.find(c => c.id===id)||{name:'?'}).name; }
+function vGrades(){
+  const c = cls(); if(!c) return noClass();
+  if(!c.students.length) return noStudents(c);
+  const t = S.ui.term, as = termAs(c,t);
+  // Өдрөөр бүлэглэх: өдөр бүр ээлжилсэн өнгө, зааглах шугамтай
+  const dkeys = []; as.forEach(a => { const k = a.date||''; if(dkeys.at(-1)!==k) dkeys.push(k); });
+  const dg = a => { const i = dkeys.indexOf(a.date||''); const first = as.find(x => (x.date||'')===(a.date||''))===a; return `dg${i%2}${first?' ds':''}`; };
+  const WD = ['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
+  const grp = dkeys.map((k,i) => `<th class="c dg${i%2} ds" colspan="${as.filter(a => (a.date||'')===k).length}">${k ? k.slice(5).replace('-','.') + `<span class="wd">${WD[new Date(k+'T12:00').getDay()]}</span>` : 'Огноогүй'}</th>`).join('');
+  const head = as.map(a => `<th class="c ${dg(a)}"><div class="ah" onclick="editA('${a.id}')" title="Засах"><span class="t">${esc(a.title.replace(/^\d{1,2}\.\d{2}\s*/,'')||a.title)}</span><span class="m">${esc(catName(a.cat))} · ${a.max}</span></div></th>`).join('');
+  const rows = sortedStudents(c).map(s => {
+    const r = calc(c,s,t);
+    return `<tr><td>${esc(s.name)}${s.sub?`<span class="subcl">${esc(s.sub)}</span>`:''}</td>
+      ${as.map(a => { const v = sc(a.id,s.id); if(absentOn(a,s.id)) return `<td class="c ${dg(a)}"><input class="sc abs" value="${isElect(a)?'':'0'}" disabled title="${isElect(a)?'Тэр долоо хоногт ирээгүй — тооцохгүй':'Тасалсан — оноо 0'}"></td>`; const ex = excusedOn(a,s.id); return `<td class="c ${dg(a)}"><input class="sc ${ex?'exc':''} ${v!=null && v>a.max?'bad':''}" ${ex?'title="Чөлөөтэй/өвчтэй — нөхөж өгсөн оноог бичиж болно"':''} data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; }).join('')}
+      <td class="n" id="tot-${s.id}">${totCell(r)}</td></tr>`;
+  }).join('');
+  const avgRow = as.length ? `<tr><td style="color:var(--muted)">Дундаж</td>${as.map(a => { const v = c.students.map(s => sc(a.id,s.id)).filter(x => x!=null); return `<td class="c hint ${dg(a)}">${v.length? fmt(v.reduce((x,y)=>x+y,0)/v.length/a.max*100)+'%' : ''}</td>`; }).join('')}<td></td></tr>` : '';
+  return `<h1>Дүн · ${esc(c.name)}</h1><p class="sub">${t}-р улирал · ${as.length} үнэлгээ · оноогоо шууд бичээд Enter дарвал доошоо шилжинэ</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn pri" onclick="editA()">+ Үнэлгээ нэмэх</button>
+      ${sortSel()}
+    </div>
+    ${as.length ? `<div class="tw"><table><thead><tr class="grp"><th rowspan="2">Сурагч</th>${grp}<th class="n" rowspan="2">Нийт</th></tr><tr class="sub2">${head}</tr></thead><tbody>${rows}${avgRow}</tbody></table></div>
+      <p class="hint">Хоосон нүд тооцоонд орохгүй (тэг биш). Ирцэд «Т» (тасалсан), «Ч» (чөлөөтэй), «Ө» (өвчтэй) тэмдэглэсэн сурагчийн тэр өдрийн бүх оноо автоматаар 0 болно. «Т»-ийн оноо түгжээтэй; «Ч», «Ө»-ийн оноог (тасархай хүрээтэй нүд) нөхөж өгсөн бол засаж болно. Баганын гарчиг дээр дарж засна.</p>`
+      : `<div class="card empty">Энэ улиралд үнэлгээ алга. «+ Үнэлгээ нэмэх» дарж сорил, лаборатори, даалгавар үүсгээрэй.</div>`}`;
+}
+function totCell(r){ return r.total==null ? '<span class="hint">—</span>' : `<b>${fmt(r.total,1)}</b> <span class="pill L-${r.L}">${r.L}</span>`; }
+function sortSel(){ return `<select onchange="S.ui.sort=this.value;save();render()">
+  <option value="name" ${S.ui.sort==='name'?'selected':''}>Нэрээр</option>
+  <option value="sub" ${S.ui.sort==='sub'?'selected':''}>Ангиар (сонгон)</option>
+  <option value="total" ${S.ui.sort==='total'?'selected':''}>Нийт оноогоор</option></select>`; }
+function bindGrades(){
+  document.querySelectorAll('input.sc:not([disabled])').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const a = S.assessments.find(x => x.id===inp.dataset.a);
+      let v = inp.value.trim().replace(',','.');
+      const ST = inp.classList.contains('exc') ? (S.mk ||= {}) : S.scores;
+      ST[a.id] ||= {};
+      if(v===''){ delete ST[a.id][inp.dataset.s]; }
+      else if(isNaN(+v) || +v<0){ toast('Тоо оруулна уу'); inp.value=''; delete ST[a.id][inp.dataset.s]; }
+      else { ST[a.id][inp.dataset.s] = +v; if(+v > a.max) toast(`Дээд оноо ${a.max} — шалгаарай`); }
+      inp.classList.toggle('bad', v!=='' && +v > a.max);
+      save();
+      const c = cls(), s = c.students.find(x => x.id===inp.dataset.s);
+      document.getElementById('tot-'+s.id).innerHTML = totCell(calc(c,s,S.ui.term));
+    });
+    inp.addEventListener('keydown', e => {
+      if(e.key==='Enter' || e.key==='ArrowDown' || e.key==='ArrowUp'){
+        e.preventDefault();
+        const col = [...document.querySelectorAll(`input.sc[data-a="${inp.dataset.a}"]:not([disabled])`)];
+        const i = col.indexOf(inp) + (e.key==='ArrowUp' ? -1 : 1);
+        if(col[i]){ col[i].focus(); col[i].select(); } else inp.blur();
+      }
+    });
+    inp.addEventListener('focus', () => inp.select());
+  });
+}
+function editA(id){
+  const c = cls(); const a = id ? S.assessments.find(x => x.id===id) : {title:'', cat:S.settings.cats[0].id, max:10, date:today(), term:S.ui.term};
+  modal(`<h2>${id?'Үнэлгээ засах':'Шинэ үнэлгээ'}</h2>
+    <div class="fld"><label>Нэр</label><input type="text" id="fT" value="${esc(a.title)}" placeholder="ж: Эсийн бүтэц — сорил"></div>
+    <div class="two">
+      <div class="fld"><label>Төрөл</label><select id="fC">${S.settings.cats.map(k => `<option value="${k.id}" ${k.id===a.cat?'selected':''}>${esc(k.name)} (${k.w}%)</option>`).join('')}</select></div>
+      <div class="fld"><label>Дээд оноо</label><input type="number" id="fM" min="1" value="${a.max}"></div>
+      <div class="fld"><label>Огноо</label><input type="date" id="fD" value="${a.date||''}"></div>
+      <div class="fld"><label>Улирал</label><select id="fU">${Array.from({length:S.settings.terms},(_,i)=>`<option ${i+1===a.term?'selected':''}>${i+1}</option>`).join('')}</select></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <div>${id?`<button class="btn ghost dan" onclick="delA('${id}')">Устгах</button>`:''}</div>
+      <div class="row"><button class="btn ghost" onclick="closeModal()">Болих</button><button class="btn pri" onclick="saveA('${id||''}')">Хадгалах</button></div>
+    </div>`);
+  setTimeout(() => document.getElementById('fT').focus(), 30);
+}
+function saveA(id){
+  const title = document.getElementById('fT').value.trim() || 'Үнэлгээ';
+  const max = +document.getElementById('fM').value; if(!(max>0)){ toast('Дээд оноо 0-ээс их байх ёстой'); return; }
+  const o = {title, cat:document.getElementById('fC').value, max, date:document.getElementById('fD').value, term:+document.getElementById('fU').value};
+  if(id) Object.assign(S.assessments.find(x => x.id===id), o);
+  else S.assessments.push({id:uid(), classId:S.ui.classId, ...o});
+  save(); closeModal(); render();
+}
+function delA(id){ if(!confirm('Энэ үнэлгээ болон бүх оноог устгах уу?')) return; S.assessments = S.assessments.filter(x => x.id!==id); delete S.scores[id]; if(S.mk) delete S.mk[id]; save(); closeModal(); render(); }
+
+/* ================== Нэгтгэл ================== */
+function classSummary(c, t){
+  const rows = sortedStudents(c).map(s => ({s, r:calc(c,s,t), a:attOf(c,s,t)}));
+  const g = rows.filter(x => x.r.total!=null);
+  const dist = {}; S.settings.scale.forEach(x => dist[x.l]=0); g.forEach(x => dist[x.r.L]++);
+  const L = S.settings.scale.map(x => x.l);
+  const pass = g.filter(x => x.r.L !== L.at(-1)).length;
+  const qual = g.filter(x => L.indexOf(x.r.L) <= 2).length;
+  const avg = g.length ? g.reduce((a,x)=>a+x.r.total,0)/g.length : null;
+  const lv = [0,0,0,0,0]; g.forEach(x => lv[x.r.lvl]++);
+  return {rows, g, dist, pass, qual, avg, lv};
+}
+function vSum(){
+  const c = cls(); if(!c) return noClass();
+  if(!c.students.length) return noStudents(c);
+  const t = S.ui.term, R = classSummary(c,t), cats = S.settings.cats;
+  const maxD = Math.max(1, ...Object.values(R.dist));
+  const col = {A:'var(--sage)',B:'var(--sky)',C:'var(--sand)',D:'var(--lav)',F:'var(--coral)'};
+  const table = `<div class="tw"><table><thead><tr><th>Сурагч</th>${cats.map(k => `<th class="n">${esc(k.name)}<br><span class="hint">${k.w}%</span></th>`).join('')}
+    <th class="n">Нийт %</th><th class="c">Дүн</th>${S.settings.fun?'<th>Био түвшин</th>':''}<th class="c">Ахиц</th><th class="n">Ирц %</th><th class="n">Тасалсан</th><th class="noprint"></th></tr></thead><tbody>
+    ${R.rows.map(({s,r,a}) => `<tr><td>${esc(s.name)}${s.sub?`<span class="subcl">${esc(s.sub)}</span>`:''}</td>
+      ${cats.map(k => `<td class="n">${fmt(r.per[k.id])}</td>`).join('')}
+      <td class="n"><b>${fmt(r.total,1)}</b></td><td class="c">${r.total==null?'—':`<span class="pill L-${r.L}">${r.L}</span>`}</td>
+      ${S.settings.fun?`<td class="lvl">${r.lvl<0?'—':`<b>${LEVELS[r.lvl]}</b>`}</td>`:''}
+      <td class="c">${r.trend==null?'<span class="hint">—</span>': r.trend>=3?`<span class="up">↑ ${fmt(r.trend)}</span>`: r.trend<=-3?`<span class="down">↓ ${fmt(-r.trend)}</span>`:'<span class="hint">→</span>'}</td>
+      <td class="n">${fmt(a.pct)}</td><td class="n">${a.т||''}</td>
+      <td class="noprint"><button class="btn sm ghost" onclick="cardOne('${s.id}')">Карт</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+  return `<h1>Нэгтгэл · ${esc(c.name)}</h1><p class="sub">${t}-р улирал · ${S.settings.subject} · ${esc(S.settings.teacher)}</p>
+    <div class="row noprint" style="margin-bottom:14px">
+      ${sortSel()}
+      <button class="btn" onclick="exportCSV()">Excel рүү (CSV)</button>
+      <button class="btn" onclick="printSum()">Хэвлэх</button>
+      <button class="btn" onclick="cardAll()">Бүх картыг хэвлэх</button>
+      ${S.settings.fun?`<button class="btn pri" onclick="projector()">Ангид харуулах</button>`:''}
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">${fmt(R.avg,1)}${R.avg==null?'':'%'}</div><div class="l">Ангийн дундаж</div></div>
+      <div class="stat"><div class="v">${R.g.length? fmt(R.pass/R.g.length*100)+'%':'—'}</div><div class="l">Амжилт (A–D)</div></div>
+      <div class="stat"><div class="v">${R.g.length? fmt(R.qual/R.g.length*100)+'%':'—'}</div><div class="l">Чанар (A–C)</div></div>
+      <div class="stat"><div class="v">${R.g.length}/${c.students.length}</div><div class="l">Дүн гарсан сурагч</div></div>
+      <div class="stat" style="grid-column:span 2"><div class="bars">${Object.entries(R.dist).map(([l,n]) => `<div class="bar"><b>${n}</b><i style="height:${n/maxD*70}%;background:${col[l]||'var(--muted)'}"></i>${l}</div>`).join('')}</div></div>
+    </div>
+    ${table}
+    <p class="hint">Нийт % = ангилал бүрийн хувийг жингээр нь дунджилсан (оноо орсон ангиллууд л тооцогдоно). Ахиц = сүүлийн 2 үнэлгээний хувийн зөрүү.</p>`;
+}
+function exportCSV(){
+  const c = cls(), t = S.ui.term, R = classSummary(c,t), cats = S.settings.cats;
+  const q = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const lines = [[ '№','Овог нэр','Анги', ...cats.map(k => `${k.name} (${k.w}%)`), 'Нийт %','Дүн','Ирц %','Тасалсан','Чөлөөтэй','Өвчтэй','Хоцорсон' ].map(q).join(',')];
+  R.rows.forEach(({s,r,a},i) => lines.push([i+1, s.name, s.sub||c.name, ...cats.map(k => r.per[k.id]==null?'':fmt(r.per[k.id],1)), r.total==null?'':fmt(r.total,1), r.total==null?'':r.L, a.pct==null?'':fmt(a.pct), a.т, a.ч, a.ө, a.х].map(q).join(',')));
+  download(`${c.name}_${t}-р улирал_нэгтгэл.csv`, '﻿'+lines.join('\r\n'), 'text/csv');
+}
+function printSum(){ document.body.classList.add('printing-sum'); window.print(); setTimeout(() => document.body.classList.remove('printing-sum'), 500); }
+
+/* ---------- Сурагчийн карт ---------- */
+function cardHTML(c, s, t){
+  const r = calc(c,s,t), a = attOf(c,s,t), as = termAs(c,t);
+  const cmt = S.comments[s.id+'|'+t]||'';
+  return `<div class="scard">
+    <div class="hd"><div><div class="who">${esc(s.name)}</div><div class="hint">${esc(s.sub||c.name)} · ${esc(S.settings.subject)} · ${t}-р улирал · ${esc(S.settings.year)}</div></div>
+      <div><div class="big">${r.total==null?'—':r.L}</div><div class="hint" style="text-align:right">${fmt(r.total,1)}${r.total==null?'':'%'}</div></div></div>
+    ${S.settings.fun && r.lvl>=0 ? `<div class="hint">Био түвшин</div><div class="path">${LEVELS.map((l,i) => `<span class="${i===r.lvl?'on':i<r.lvl?'done':''}">${l}</span>`).join('')}</div>` : ''}
+    <table><tbody>
+      ${S.settings.cats.map(k => `<tr><td>${esc(k.name)} <span class="hint">${k.w}%</span></td><td class="n">${fmt(r.per[k.id])}${r.per[k.id]==null?'':'%'}</td></tr>`).join('')}
+      <tr><td>Ирц</td><td class="n">${fmt(a.pct)}${a.pct==null?'':'%'} <span class="hint">(${a.n} цаг · тасалсан ${a.т})</span></td></tr>
+    </tbody></table>
+    ${as.length ? `<div class="hint" style="margin-top:10px">Үнэлгээ бүрээр</div><table><tbody>${as.map(x => { const v = sc(x.id,s.id); return `<tr><td>${esc(x.title)}</td><td class="n">${v==null?'—':v+' / '+x.max}</td></tr>`; }).join('')}</tbody></table>` : ''}
+    <div class="cmt">${cmt ? esc(cmt) : '<span class="hint">Багшийн зөвлөмж: </span>'}</div>
+    <div class="hint" style="margin-top:10px;text-align:right">Багш: ${esc(S.settings.teacher)} ____________</div>
+  </div>`;
+}
+function cardOne(sid){
+  const c = cls(), s = c.students.find(x => x.id===sid), t = S.ui.term;
+  modal(`${cardHTML(c,s,t)}
+    <div class="fld"><label>Багшийн зөвлөмж (картан дээр гарна)</label><textarea id="fCm" rows="3" placeholder="ж: Лабораторийн ажилдаа идэвхтэй. Генетикийн бодлогоо давтаарай.">${esc(S.comments[s.id+'|'+t]||'')}</textarea></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Хаах</button>
+      <button class="btn" onclick="saveCm('${sid}',true)">Хэвлэх</button><button class="btn pri" onclick="saveCm('${sid}')">Хадгалах</button></div>`, true);
+}
+function saveCm(sid, pr){
+  const t = S.ui.term, v = document.getElementById('fCm').value.trim();
+  if(v) S.comments[sid+'|'+t] = v; else delete S.comments[sid+'|'+t];
+  save(); closeModal(); render();
+  if(pr){ const c = cls(); printHTML(cardHTML(c, c.students.find(x => x.id===sid), t)); }
+}
+function cardAll(){ const c = cls(), t = S.ui.term; printHTML(sortedStudents(c).map(s => cardHTML(c,s,t)).join('')); }
+function printHTML(h){ const p = document.getElementById('printArea'); p.innerHTML = h; document.body.classList.add('printing'); window.print(); setTimeout(() => { document.body.classList.remove('printing'); p.innerHTML=''; }, 500); }
+
+/* ---------- Ангид харуулах (нэргүй) ---------- */
+function projector(){
+  const c = cls(), t = S.ui.term, R = classSummary(c,t);
+  const mx = Math.max(1, ...R.lv);
+  const el = document.createElement('div'); el.id = 'proj';
+  el.innerHTML = `<button class="btn x" onclick="closeProj()">Хаах (Esc)</button>
+    <div class="t">${esc(c.name)} — манай ангийн био замнал</div>
+    <div class="s">${t}-р улирал · хэн аль түвшинд байгааг биш, ангийн маань зураглалыг харуулж байна</div>
+    <div class="plants">${LEVELS.map((l,i) => `<div class="pl"><div class="c">${R.lv[i]}</div><div class="stem" style="height:0;opacity:${.45+i*.13}" data-h="${R.lv[i]/mx*80}"></div><div class="n">${l}</div></div>`).join('')}</div>
+    <div class="avg">Ангийн дундаж <b>${fmt(R.avg,1)}%</b> · Эс → Эд → Эрхтэн → Тогтолцоо → Организм</div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => setTimeout(() => el.querySelectorAll('.stem').forEach(x => x.style.height = x.dataset.h+'%'), 60));
+  el.requestFullscreen?.().catch(()=>{});
+}
+function closeProj(){ document.getElementById('proj')?.remove(); if(document.fullscreenElement) document.exitFullscreen(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ closeProj(); closeModal(); } });
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement) document.getElementById('proj')?.remove(); });
+
+/* ================== Сурагчид ================== */
+function vStudents(){
+  const c = cls(); if(!c) return noClass();
+  const list = sortedStudents(c).map((s,i) => `<tr><td class="n hint">${i+1}</td><td>${esc(s.name)}</td><td>${esc(s.sub)}</td>
+    <td style="text-align:right"><button class="btn sm ghost" onclick="editS('${s.id}')">Засах</button><button class="btn sm ghost dan" onclick="delS('${s.id}')">Хасах</button></td></tr>`).join('');
+  return `<h1>Сурагчид · ${esc(c.name)}</h1><p class="sub">${c.students.length} сурагч${c.kind==='Сонгон'?' · сонгон хичээл тул анги бүрийг нь тэмдэглэж болно':''}</p>
+    <div class="two">
+      <div class="card">${c.students.length ? `<div class="row" style="margin-bottom:8px">${sortSel()}</div><table><thead><tr><th class="n">№</th><th>Овог нэр</th><th>Анги</th><th></th></tr></thead><tbody>${list}</tbody></table>` : '<div class="empty">Сурагч алга</div>'}</div>
+      <div class="card"><h2>Нэрс нэмэх</h2>
+        <p class="hint">Мөр бүрт нэг сурагч. eSchool эсвэл Excel-ээс хуулж тавьж болно. Сонгон хичээлд анги нэмэх бол: <code>Б. Мөнхбат ; 10а</code></p>
+        <textarea id="fPaste" rows="12" style="width:100%" placeholder="Б. Анужин&#10;Г. Тэмүүлэн&#10;Д. Номин"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn pri" onclick="addPaste()">Нэмэх</button></div>
+      </div>
+    </div>`;
+}
+function addPaste(){
+  const c = cls(), lines = document.getElementById('fPaste').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  let n = 0;
+  lines.forEach(l => { let [name, sub] = l.split(/\s*[;\t]\s*/); name = name.replace(/^\d+[\.\)]?\s*/, '').trim(); if(name){ c.students.push({id:uid(), name, sub:(sub||'').trim()}); n++; } });
+  save(); render(); toast(`${n} сурагч нэмэгдлээ`);
+}
+function editS(id){
+  const s = cls().students.find(x => x.id===id);
+  modal(`<h2>Сурагч засах</h2>
+    <div class="fld"><label>Овог нэр</label><input type="text" id="fN" value="${esc(s.name)}"></div>
+    <div class="fld"><label>Анги (сонгон хичээлд)</label><input type="text" id="fS" value="${esc(s.sub)}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Болих</button><button class="btn pri" onclick="saveS('${id}')">Хадгалах</button></div>`);
+}
+function saveS(id){ const s = cls().students.find(x => x.id===id); s.name = document.getElementById('fN').value.trim() || s.name; s.sub = document.getElementById('fS').value.trim(); save(); closeModal(); render(); }
+function delS(id){
+  const c = cls(), s = c.students.find(x => x.id===id);
+  if(!confirm(`${s.name}-г ангиас хасах уу? Түүний оноо, ирц мөн устна.`)) return;
+  c.students = c.students.filter(x => x.id!==id);
+  for(const a in S.scores) delete S.scores[a][id];
+  for(const a in (S.mk||{})) delete S.mk[a][id];
+  for(const d in (S.att[c.id]||{})) delete S.att[c.id][d].m[id];
+  save(); render();
+}
+
+/* ================== Тохиргоо ================== */
+function vSettings(){
+  const st = S.settings; const sum = st.cats.reduce((a,k)=>a+(+k.w||0),0);
+  return `<h1>Тохиргоо</h1><p class="sub">Өгөгдөл зөвхөн энэ компьютерийн хөтөч дотор хадгалагдана — интернэт хэрэггүй.</p>
+  <div class="two">
+    <div class="card"><h2>Ерөнхий</h2>
+      <div class="fld"><label>Багшийн нэр</label><input type="text" value="${esc(st.teacher)}" onchange="S.settings.teacher=this.value;save();render()"></div>
+      <div class="fld"><label>Сургууль</label><input type="text" value="${esc(st.school)}" onchange="S.settings.school=this.value;save();render()"></div>
+      <div class="two"><div class="fld"><label>Хичээл</label><input type="text" value="${esc(st.subject)}" onchange="S.settings.subject=this.value;save();render()"></div>
+      <div class="fld"><label>Хичээлийн жил</label><input type="text" value="${esc(st.year)}" onchange="S.settings.year=this.value;save();render()"></div></div>
+      <div class="two"><div class="fld"><label>Улирлын тоо</label><select onchange="S.settings.terms=+this.value;if(S.ui.term>S.settings.terms)S.ui.term=1;save();render()">${[2,3,4].map(n=>`<option ${n===st.terms?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="fld"><label>Био түвшин, ангид харуулах</label><select onchange="S.settings.fun=this.value==='1';save();render()"><option value="1" ${st.fun?'selected':''}>Асаалттай</option><option value="0" ${!st.fun?'selected':''}>Унтраалттай</option></select></div></div>
+    </div>
+    <div class="card"><h2>Дүнгийн бүрэлдэхүүн (жин)</h2>
+      <table><tbody>${st.cats.map((k,i) => `<tr><td><input type="text" value="${esc(k.name)}" onchange="S.settings.cats[${i}].name=this.value;save()" style="width:100%"></td>
+        <td style="width:90px"><input type="number" min="0" max="100" value="${k.w}" onchange="S.settings.cats[${i}].w=+this.value;save();render()" style="width:70px"> %</td>
+        <td style="width:40px">${st.cats.length>1?`<button class="btn sm ghost dan" onclick="delCat(${i})">×</button>`:''}</td></tr>`).join('')}</tbody></table>
+      <div class="row" style="margin-top:8px;justify-content:space-between"><button class="btn sm" onclick="S.settings.cats.push({id:uid(),name:'Шинэ ангилал',w:0});save();render()">+ Ангилал</button>
+      <span class="${sum===100?'up':'down'}">Нийт: ${sum}%${sum===100?'':' — 100 болгоорой'}</span></div>
+      <h2 style="margin-top:18px">Үсгэн үнэлгээний босго</h2>
+      <div class="row">${st.scale.map((x,i) => `<label class="row" style="gap:4px"><span class="pill L-${x.l}">${x.l}</span> ≥ <input type="number" value="${x.min}" style="width:62px" onchange="S.settings.scale[${i}].min=+this.value;save()"></label>`).join('')}</div>
+    </div>
+  </div>
+  <div class="card"><h2>Ангиуд</h2>
+    <table><thead><tr><th>Нэр</th><th>Төрөл</th><th class="n">Сурагч</th><th></th></tr></thead><tbody>
+    ${S.classes.map((c,i) => `<tr><td><input type="text" value="${esc(c.name)}" onchange="S.classes[${i}].name=this.value;save();render()"></td>
+      <td><select onchange="S.classes[${i}].kind=this.value;save();render()"><option ${c.kind==='Үндсэн'?'selected':''}>Үндсэн</option><option ${c.kind==='Сонгон'?'selected':''}>Сонгон</option></select></td>
+      <td class="n">${c.students.length}</td><td style="text-align:right"><button class="btn sm ghost dan" onclick="delClass('${c.id}')">Устгах</button></td></tr>`).join('')}
+    </tbody></table>
+    <button class="btn sm" style="margin-top:10px" onclick="addClass()">+ Анги нэмэх</button>
+  </div>
+  <div class="card"><h2>Сорилтын сайт (biologybyamra)</h2>
+    <p class="hint">Ангиуд, сурагчдын нэрсийг сорилтын сайт руу илгээнэ. Дараа нь сурагчид сорилтод нэвтрэхдээ ангиа сонгоод нэрээ дардаг болно — дүн журнал руу нэр зөрөхгүй орно. Сурагч нэмж, нэр засах бүрдээ дахин дараарай.</p>
+    <div class="row"><button class="btn pri" onclick="sendRoster()">📤 Нэрсийг сорилтын сайт руу илгээх</button></div>
+  </div>
+  <div class="card"><h2>Нөөц ба шилжүүлэх</h2>
+    <p class="hint">Нөөц файлаа (.json) Google Drive эсвэл флаш руу хуулж хадгалаарай. Өөр компьютерт энэ апп-аа нээгээд «Нөөцөөс сэргээх» дарвал бүх өгөгдөл буцаж орно.</p>
+    <div class="row"><button class="btn pri" onclick="exportJSON()">Нөөц татах</button>
+      <label class="btn">Нөөцөөс сэргээх<input type="file" accept=".json" style="display:none" onchange="importJSON(this.files[0])"></label>
+      <span style="flex:1"></span><button class="btn ghost dan" onclick="wipe()">Бүх өгөгдлийг устгах</button></div>
+    <p class="hint">Сүүлийн нөөц: ${st.lastBackup? new Date(st.lastBackup).toLocaleString('mn-MN') : 'хийгээгүй'}</p>
+  </div>`;
+}
+function delCat(i){ const k = S.settings.cats[i]; if(S.assessments.some(a => a.cat===k.id) && !confirm('Энэ ангилалд үнэлгээ байна. Устгавал тэр үнэлгээнүүд дүнд тооцогдохгүй. Үргэлжлүүлэх үү?')) return; S.settings.cats.splice(i,1); save(); render(); }
+function addClass(){ const n = prompt('Ангийн нэр (ж: 10Б)'); if(!n) return; const c = {id:uid(), name:n.trim(), kind:'Үндсэн', grade:parseInt(n)||0, students:[]}; S.classes.push(c); S.ui.classId = c.id; save(); render(); }
+function delClass(id){
+  const c = S.classes.find(x => x.id===id);
+  if(!confirm(`${c.name} ангийг бүх сурагч, дүн, ирцтэй нь устгах уу?`)) return;
+  S.assessments.filter(a => a.classId===id).forEach(a => delete S.scores[a.id]);
+  S.assessments = S.assessments.filter(a => a.classId!==id); delete S.att[id];
+  S.classes = S.classes.filter(x => x.id!==id); fix(); save(); render();
+}
+function download(name, text, type){ const b = new Blob([text], {type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function exportJSON(){ S.settings.lastBackup = Date.now(); save(); download(`bagshiin-journal-noots-${today()}.json`, JSON.stringify(S,null,1), 'application/json'); render(); toast('Нөөц татагдлаа'); }
+function importJSON(f){
+  if(!f) return; const r = new FileReader();
+  r.onload = () => { try{ const d = JSON.parse(r.result); if(!d.classes || !d.settings) throw 0; if(!confirm('Одоогийн өгөгдлийг нөөцийн өгөгдлөөр солих уу?')) return; S = d; fix(); save(); render(); toast('Сэргээгдлээ'); } catch(e){ alert('Энэ файл журналын нөөц биш байна.'); } };
+  r.readAsText(f);
+}
+function wipe(){ if(prompt('Бүх өгөгдөл устана. Итгэлтэй бол УСТГА гэж бичнэ үү')!=='УСТГА') return; localStorage.removeItem(KEY); S = seed(); save(); render(); }
+
+/* ================== Туслах ================== */
+function modal(h, wide){ closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = `<div class="box ${wide?'wide':''}">${h}</div>`; m.onclick = e => { if(e.target===m) closeModal(); }; document.body.appendChild(m); }
+function closeModal(){ document.getElementById('modal')?.remove(); }
+function noClass(){ return `<div class="card empty">Анги алга. Тохиргоо хэсэгт анги нэмнэ үү.</div>`; }
+function noStudents(c){ return `<h1>${esc(c.name)}</h1><div class="card empty">Энэ ангид сурагч алга.<br><br><button class="btn pri" onclick="go('students')">Сурагчдын нэрс оруулах</button></div>`; }
+
+/* ================== Сорилтын сайтаас (biologybyamra) дүн оруулах ================== */
+// Сорилтын сайтын «📒 Журналд оруулах» товч энэ хуудсыг #quiz=... хаягтай нээнэ. Өгөгдөл зөвхөн хаягаар дамжина (серверт хадгалагдахгүй).
+function qNorm(s){ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[().,\-_'"]/g,' ').replace(/\(\?\)/g,'').replace(/\s+/g,' ').trim(); }
+function qCore(s){ return qNorm(String(s||'').replace(/\(\s*\d+\s*\)|\(\?\)/g,'')).split(' ').filter(w => w.length>1).join(' '); } // овгийн үсэг (Б.) хасна
+function qMatch(c, row){
+  const qc = qCore(row.n), qf = qNorm(row.n), qcls = qNorm(row.c).replace(/\s/g,'');
+  // яг ижил бүтэн нэр (жагсаалтаас сонгосон бол) эхэлж
+  const ex = c.students.filter(s => qNorm(s.name)===qf);
+  if(ex.length===1) return ex[0].id;
+  if(ex.length>1 && qcls){ const f = ex.filter(s => qNorm(s.sub).replace(/\s/g,'')===qcls); if(f.length===1) return f[0].id; }
+  let cand = c.students.filter(s => qCore(s.name)===qc || qNorm(s.name)===qf);
+  if(!cand.length && qc) cand = c.students.filter(s => { const a = qCore(s.name); return a && (a.includes(qc) || qc.includes(a)); });
+  if(cand.length>1 && qcls){ const f = cand.filter(s => qNorm(s.sub).replace(/\s/g,'')===qcls); if(f.length) cand = f; }
+  return cand.length===1 ? cand[0].id : '';
+}
+function qDecode(h){
+  try{ const b = h.replace(/-/g,'+').replace(/_/g,'/'); const bin = atob(b + '==='.slice((b.length+3)%4)); const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); }catch(e){ return null; }
+}
+let QI = null; // одоогийн импорт
+function checkQuizImport(){
+  const m = location.hash.match(/[#&]quiz=([^&]+)/); if(!m) return;
+  const d = qDecode(m[1]); history.replaceState(null, '', location.pathname + location.search);
+  if(!d || !Array.isArray(d.rows)){ toast('Сорилтын дүнг уншиж чадсангүй'); return; }
+  // хамгийн олон нэр таарсан ангийг сонгоно
+  let best = S.classes[0], bn = -1;
+  for(const c of S.classes){ const n = d.rows.filter(r => qMatch(c, r)).length; if(n > bn){ bn = n; best = c; } }
+  QI = { d, classId: best ? best.id : '', map: {} };
+  qFill(); qModal();
+}
+function qFill(){ const c = S.classes.find(x => x.id===QI.classId); QI.map = {}; if(c) QI.d.rows.forEach((r,i) => QI.map[i] = qMatch(c, r)); }
+function qModal(){
+  const d = QI.d, c = S.classes.find(x => x.id===QI.classId);
+  const prev = S.assessments.find(a => a.quizId && a.quizId===d.id && a.classId===QI.classId);
+  const opts = c ? [...c.students].sort(nameSort) : [];
+  const matched = Object.values(QI.map).filter(Boolean).length;
+  const rows = d.rows.map((r,i) => `<tr><td>${esc(r.n)}<span class="subcl">${esc(r.c||'')}</span></td><td class="c"><b>${fmt(r.s + (r.b||0),2)}</b>${r.b?` <span class="hint">(${fmt(r.s,2)} + ${r.b} бонус)</span>`:''}</td>
+    <td><select onchange="QI.map[${i}]=this.value;qModal()" style="${QI.map[i]?'':'border-color:#d9534f'}"><option value="">— оруулахгүй —</option>${opts.map(s => `<option value="${s.id}" ${QI.map[i]===s.id?'selected':''}>${esc(s.name)}${s.sub?' · '+esc(s.sub):''}</option>`).join('')}</select></td></tr>`).join('');
+  modal(`<h2>📒 Сорилтын дүн оруулах</h2>
+    <p class="sub">${esc(d.topic||'Сорилт')} · ${esc(d.date||'')} · ${d.rows.length} сурагч · дээд оноо ${d.max}${prev?' · <b>энэ сорилтыг өмнө нь оруулсан — дахин оруулбал шинэчлэгдэнэ</b>':''}</p>
+    <div class="two">
+      <div class="fld"><label>Анги</label><select id="qC" onchange="QI.classId=this.value;qFill();qModal()">${S.classes.map(k => `<option value="${k.id}" ${k.id===QI.classId?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
+      <div class="fld"><label>Төрөл</label><select id="qK">${S.settings.cats.map(k => `<option value="${k.id}" ${k.id===(QI.cat||(S.settings.cats.find(x=>x.id==='sor')?'sor':S.settings.cats[0].id))?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
+      <div class="fld"><label>Нэр</label><input type="text" id="qT" value="${esc(QI.title || ('Сорилт: ' + (d.topic||'')))}"></div>
+      <div class="fld"><label>Огноо</label><input type="date" id="qD" value="${esc(QI.date || d.date || today())}"></div>
+      <div class="fld"><label>Улирал</label><select id="qU">${Array.from({length:S.settings.terms},(_,i)=>`<option ${i+1===(QI.term||S.ui.term)?'selected':''}>${i+1}</option>`).join('')}</select></div>
+      <div class="fld"><label>Дээд оноо</label><input type="number" id="qM" min="1" value="${QI.max || d.max || 5}"></div>
+    </div>
+    <p class="hint">${matched}/${d.rows.length} сурагч журналын нэртэй автоматаар таарлаа. Улаан хүрээтэйг гараар сонгоно уу (эсвэл оруулахгүй үлдээнэ).</p>
+    <div class="tw" style="max-height:46vh;overflow:auto"><table><thead><tr><th>Сорилт дээрх нэр</th><th class="c">Оноо</th><th>Журнал дээрх сурагч</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" onclick="QI=null;closeModal()">Болих</button><button class="btn pri" onclick="qApply()">Журналд оруулах</button></div>`, true);
+  // оруулсан утгуудыг хадгалах (дахин зурахад алдагдахгүй)
+  ['qK','qT','qD','qU','qM'].forEach(id => { const el = document.getElementById(id); el.addEventListener('change', () => { QI.cat = document.getElementById('qK').value; QI.title = document.getElementById('qT').value; QI.date = document.getElementById('qD').value; QI.term = +document.getElementById('qU').value; QI.max = +document.getElementById('qM').value; }); });
+}
+function qApply(){
+  const d = QI.d, c = S.classes.find(x => x.id===QI.classId); if(!c){ toast('Анги сонгоно уу'); return; }
+  const max = +document.getElementById('qM').value; if(!(max>0)){ toast('Дээд оноо 0-ээс их байх ёстой'); return; }
+  const o = { title: document.getElementById('qT').value.trim() || 'Сорилт', cat: document.getElementById('qK').value, max, date: document.getElementById('qD').value, term: +document.getElementById('qU').value };
+  let a = S.assessments.find(x => x.quizId && x.quizId===d.id && x.classId===c.id);
+  if(a) Object.assign(a, o); else { a = { id: uid(), classId: c.id, quizId: d.id, ...o }; S.assessments.push(a); }
+  S.scores[a.id] ||= {}; let n = 0;
+  d.rows.forEach((r,i) => { const sid = QI.map[i]; if(!sid) return; const v = Math.round((r.s + (r.b||0))*100)/100; const old = S.scores[a.id][sid]; S.scores[a.id][sid] = old==null ? v : Math.max(old, v); n++; });
+  save(); closeModal(); QI = null;
+  S.ui.classId = c.id; S.ui.term = o.term; go('grades');
+  toast(`${n} сурагчийн сорилтын дүн орлоо`);
+}
+window.addEventListener('hashchange', checkQuizImport);
+const QUIZ_URL = 'https://biologybyamra.onrender.com/teacher';
+function qB64(str){ const bytes = new TextEncoder().encode(str); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function sendRoster(){
+  const classes = S.classes.filter(c => c.students.length).map(c => ({ g: c.name, s: [...c.students].sort(nameSort).map(s => [s.name, s.sub||'']) }));
+  if(!classes.length){ toast('Сурагч алга'); return; }
+  const w = window.open(QUIZ_URL + '#roster=' + qB64(JSON.stringify({ v: Date.now(), classes })), '_blank');
+  if(!w) toast('Хөтөч шинэ цонх хаасан байна — зөвшөөрөөд дахин дарна уу');
+  else toast(`${classes.length} анги, ${classes.reduce((x,c) => x + c.s.length, 0)} сурагчийн нэрс илгээгдлээ`);
+}
+
+load(); render(); checkQuizImport();
+</script>
+</body>
+</html>
