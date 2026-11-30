@@ -313,8 +313,21 @@ function calc(c, st, t){
   if(done.length>=2){ const a1 = done.at(-2), a2 = done.at(-1); trend = sc(a2.id,st.id)/a2.max*100 - sc(a1.id,st.id)/a1.max*100; }
   return {per, total, L:letter(total), lvl:levelIdx(total), trend, n:done.length};
 }
+// Долоо хоногийн эхлэл (даваа)
+const weekKey = d => { const x = new Date(d+'T12:00'); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x.toISOString().slice(0,10); };
 function attOf(c, st, t){
   const days = S.att[c.id]||{}; let n=0, т=0, ч=0, ө=0, х=0;
+  if(c.kind==='Сонгон'){
+    // Сонгон: 7 хоногт 3 цаг суух ёстой. Долоо хоног бүрт суусан цагийг 3-т хязгаарлаж,
+    // долоо хоногуудын дундажийг ирцийн хувь болгоно. Т, Ч, Ө тэмдэглэгдсэн цаг тооцогдохгүй.
+    const wk = {};
+    for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id];
+      if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++;
+      const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : 1); }
+    const ws = Object.values(wk);
+    const pct = ws.length ? ws.reduce((sum,v) => sum + Math.min(v,3)/3*100, 0) / ws.length : null;
+    return {n, т, ч, ө, х, pct};
+  }
   for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
   return {n, т, ч, ө, х, pct: n ? (n-т-ч-ө)/n*100 : null};
 }
