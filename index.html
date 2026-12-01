@@ -344,7 +344,18 @@ function calc(c, st, t){
       }
       got = max - lost;
     } else {
-      for(const a of cas){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
+      // Үндсэн анги: 100-аас хасах. Бүх үнэлгээний оноо нийт дүнд орно; өнгөрсөн, дүн тавигдсан үнэлгээнд авч чадаагүй оноо хасагдана.
+      // Ирээдүйн болон хараахан дүн тавиагүй үнэлгээ юу ч хасахгүй (үлдсэнийг бүгдийг авбал гарах дүн харагдана).
+      let lost = 0; const td = today();
+      for(const a of cas){
+        max += +a.max;
+        if((a.date||'') > td) continue;
+        const held = Object.values((S.scores||{})[a.id]||{}).some(x => x!==undefined && x!==null && x!=='');
+        const v = sc(a.id, st.id);
+        if(!held && v==null) continue;
+        lost += +a.max - (v==null ? 0 : v);
+      }
+      got = max - lost;
     }
     per[cat.id] = max>0 ? got/max*100 : null;
     if(max>0 && +cat.w>0){ tw += +cat.w; acc += per[cat.id]*cat.w; }
