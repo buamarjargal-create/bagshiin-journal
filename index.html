@@ -293,8 +293,14 @@ const termAs = (c, t) => S.assessments.filter(a => a.classId===c.id && a.term===
 // Тасалсан (Т), чөлөөтэй (Ч), өвчтэй (Ө) сурагчийн тухайн өдрийн бүх оноо автоматаар 0
 const attMark = (a, sid) => { const r = a && a.date && (S.att[a.classId]||{})[a.date]; return (r && r.m && r.m[sid]) || ''; };
 // Сонгон: сурагч тухайн долоо хоногт ЯМАР Ч өдөр суусан бол тэр долоо хоногийн үнэлгээнд тооцогдоно
+// Сонгон бүлэг: анги нь parent (эх ангийн нэр)-тэй бол эх анги ба бүх бүлэг нэг «гэр бүл» — ирц, дүн нийлж бодогдоно.
+// hrs = нэг ирэлт хэдэн цагт тооцогдох (Даваа/Мягмар бүлэг 2 цаг, Пүрэв 1 цаг).
+const famOf = c => { const root = c && c.parent ? S.classes.find(x => x.name===c.parent) : c; if(!root) return [c]; return [root, ...S.classes.filter(x => x.parent===root.name)]; };
+const hrsOf = c => +(c && c.hrs) || 1;
+const famAs = (c, t) => famOf(c).flatMap(x => termAs(x, t)).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+const famDays = (c, sid, t) => famOf(c).filter(x => x.students.some(s => s.id===sid)).flatMap(x => Object.entries(S.att[x.id]||{}).filter(([d,r]) => t==null || r.term===t).map(([d,r]) => ({d, m:(r.m||{})[sid]||'', h:hrsOf(x)})));
 const isElect = a => { const c = a && S.classes.find(x => x.id===a.classId); return !!(c && c.kind==='Сонгон'); };
-const weekAtt = (a, sid) => { const days = S.att[a.classId]||{}; const wk = weekKey(a.date); return Object.keys(days).some(d => weekKey(d)===wk && !['т','ч','ө'].includes((days[d].m||{})[sid])); };
+const weekAtt = (a, sid) => { const c = S.classes.find(x => x.id===a.classId); const wk = weekKey(a.date); return famDays(c, sid).some(x => weekKey(x.d)===wk && !['т','ч','ө'].includes(x.m)); };
 const absentOn = (a, sid) => isElect(a) ? !weekAtt(a, sid) : attMark(a, sid)==='т';
 const excusedOn = (a, sid) => ['ч','ө'].includes(attMark(a, sid));
 // Ч/Ө: анхдагч 0; нөхөж өгсөн оноог S.mk-д тусад нь хадгална
@@ -306,7 +312,7 @@ function calc(c, st, t){
   const elect = c.kind==='Сонгон';
   for(const cat of S.settings.cats){
     let got=0, max=0;
-    const cas = as.filter(a => a.cat===cat.id);
+    const cas = (elect ? famAs(c, t) : as).filter(a => a.cat===cat.id);
     if(elect && !cas.length && /ирц/i.test(cat.name)){
       // Сонгон: «Ирц» ангилалд үнэлгээ байхгүй бол 7 хоногийн ирцийн хувийг (3 цаг = 100%) авна
       const ap = attOf(c, st, t).pct; if(ap!=null){ got = ap; max = 100; }
@@ -347,8 +353,8 @@ const weekKey = d => { const x = new Date(d+'T12:00'); x.setDate(x.getDate() - (
 // Сонгон: дүн 11.23-аас энэ өдөр хүртэлх бүх 7 хоногоор бодогдоно; 100-аас эхэлж, алдсан оноо хасагдана
 const ELECT_END = '2026-12-17';
 function electWeeks(c, t){
-  const ds = termAs(c, t).map(a => a.date).filter(Boolean);
-  for(const d in (S.att[c.id]||{})) if(S.att[c.id][d].term===t) ds.push(d);
+  const ds = famAs(c, t).map(a => a.date).filter(Boolean);
+  for(const x of famOf(c)) for(const d in (S.att[x.id]||{})) if(S.att[x.id][d].term===t) ds.push(d);
   if(!ds.length) return [];
   ds.sort(); const out = []; const end = weekKey(ELECT_END);
   for(let k = weekKey(ds[0]); k <= end; ){ out.push(k); const x = new Date(k+'T12:00'); x.setDate(x.getDate()+7); k = x.toISOString().slice(0,10); }
@@ -363,10 +369,11 @@ function attOf(c, st, t){
   if(c.kind==='Сонгон'){
     // Сонгон: 7 хоногт 3 цаг суух ёстой. Долоо хоног бүрт суусан цагийг 3-т хязгаарлаж,
     // долоо хоногуудын дундажийг ирцийн хувь болгоно. Т, Ч, Ө тэмдэглэгдсэн цаг тооцогдохгүй.
+    // Бүлэгтэй сонгон: эх анги ба сурагчийн орсон бүлгүүдийн ирц нийлнэ; бүлгийн 1 ирэлт = hrs цаг.
     const wk = {};
-    for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id];
+    for(const {d, m, h} of famDays(c, st.id, t)){ n++;
       if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++;
-      const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : 1); }
+      const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : h); }
     const W = electWeeks(c, t);
     const nw = perWeek(c);
     const pct = W.length ? 100 - W.reduce((sum,k) => sum + (weekDone(k) ? nw - Math.min(wk[k]||0,nw) : 0), 0) / (nw*W.length) * 100 : null;
@@ -399,7 +406,7 @@ const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 /* ================== Хичээлийн хуваарь ================== */
 // [гараг 1-5, эхлэх, дуусах, хэддүгээр цаг, ангийн нэр, тоот]
 const SCHED = [
-  [1,'11:55','13:25','5–6-р цаг','10 сонгон','212 тоот'],
+  [1,'11:55','13:25','5–6-р цаг','10 сонгон Даваа','212 тоот'],
   [1,'14:15','15:50','','11 сонгон','201 тоот'],
   [2,'09:40','11:15','3–4-р цаг','10 сонгон Мягмар','212 тоот'],
   [3,'08:00','08:45','1-р цаг','11Г',''],
@@ -414,7 +421,7 @@ const SCHED = [
 const DAYS = ['Даваа','Мягмар','Лхагва','Пүрэв','Баасан'];
 const BELL = [['1-р цаг','08:00–08:45'],['2-р цаг','08:50–09:35'],['3-р цаг','09:40–10:25'],['4-р цаг','10:30–11:15'],['Их завсарлага','11:15–11:55'],['5–6-р цаг','11:55–13:25'],['7–8-р цаг','13:30–15:00'],['9-р цаг','15:05–15:50']];
 const PAL = [['#E3EDF8','#2F5A88'],['#E6EAF7','#3F4F8F'],['#E0F0F2','#2D6E78'],['#E2F0E8','#3D7558'],['#EEF1F5','#4A5D72'],['#DDEBF7','#28628F'],['#E4F2EF','#2F6B60'],['#ECE9F6','#55508F']];
-const CCOL = {'10 сонгон':0,'11 сонгон':1,'10 сонгон Мягмар':2,'11Г':3,'10Е':4,'10А':5,'10Б':6,'11В':7};
+const CCOL = {'10 сонгон':0,'10 сонгон Даваа':2,'11 сонгон':1,'10 сонгон Мягмар':2,'11Г':3,'10Е':4,'10А':5,'10Б':6,'11В':7};
 const colOf = name => PAL[CCOL[name] ?? (Math.abs([...name].reduce((a,ch)=>a+ch.charCodeAt(0),0)) % PAL.length)];
 const shortName = n => /сонгон/.test(n) ? n.replace(/ сонгон.*/,'с') : n;
 const mins = t => { const [h,m] = t.split(':'); return +h*60 + +m; };
