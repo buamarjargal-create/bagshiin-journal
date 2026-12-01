@@ -36,6 +36,13 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22p
 .htitle{font-weight:700;font-size:15px;letter-spacing:.1px}
 .htitle small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
 .pick{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qbox{position:relative}
+.qbox input{width:190px}
+.qres{position:absolute;top:calc(100% + 4px);left:0;min-width:260px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);z-index:50;display:none}
+.qres.on{display:block}
+.qres button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;font:inherit}
+.qres button:hover,.qres button.act{background:var(--bg)}
+.qres .hint{padding:8px 12px}
 select,input[type=text],input[type=date],input[type=number],textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
 select{cursor:pointer}
 select:focus,input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
@@ -205,6 +212,7 @@ input.sc.exc{border:1px dashed var(--coral);color:var(--coral)}
 <header>
   <div class="htitle">Багшийн журнал<small id="hdrSub"></small></div>
   <div class="pick">
+    <div class="qbox"><input id="q" type="search" placeholder="🔍 Сурагч хайх" autocomplete="off" title="Нэрээр хайх (Esc — цэвэрлэх)"><div id="qres" class="qres"></div></div>
     <select id="selClass" title="Анги"></select>
     <select id="selTerm" title="Улирал"></select>
   </div>
@@ -382,8 +390,12 @@ function attOf(c, st, t){
   for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
   return {n, т, ч, ө, х, pct: n ? (n-т-ч-ө)/n*100 : null};
 }
+// Нэрээр хайх: дээд талын хайлтын нүдэнд бичсэн үгээр сурагчдыг шүүнэ
+let Q = '';
+const sNorm = x => (x||'').toLowerCase().replace(/ё/g,'е').replace(/[.\s]+/g,' ').trim();
+const qHit = s => !Q || sNorm(s.name).includes(sNorm(Q)) || sNorm(s.name).replace(/ /g,'').includes(sNorm(Q).replace(/ /g,''));
 function sortedStudents(c){
-  const arr = [...c.students];
+  const arr = [...c.students].filter(qHit);
   if(S.ui.sort==='name') arr.sort(nameSort);
   if(S.ui.sort==='sub') arr.sort((a,b) => mnSort(a.sub||'',b.sub||'') || nameSort(a,b));
   if(S.ui.sort==='total') arr.sort((a,b) => (calc(c,b,S.ui.term).total??-1) - (calc(c,a,S.ui.term).total??-1));
@@ -483,6 +495,22 @@ function render(){
 }
 function go(v){ S.ui.view = v; save(); render(); window.scrollTo(0,0); }
 document.getElementById('selClass').onchange = e => { S.ui.classId = e.target.value; save(); render(); };
+// Хайлт: бичих бүрд одоогийн ангийн жагсаалт шүүгдэж, бусад ангид таарсан сурагчид доор гарна
+(() => {
+  const qi = document.getElementById('q'), qr = document.getElementById('qres');
+  const showRes = () => {
+    if(!Q.trim()){ qr.classList.remove('on'); qr.innerHTML=''; return; }
+    const hits = [];
+    for(const c of S.classes) for(const st of c.students) if(qHit(st)) hits.push({c, st});
+    qr.innerHTML = hits.length ? hits.slice(0,30).map((h,i) => `<button data-c="${h.c.id}" data-n="${esc(h.st.name)}" class="${h.c.id===S.ui.classId?'act':''}"><span>${esc(h.st.name)}${h.st.sub?` <span class="hint">${esc(h.st.sub)}</span>`:''}</span><span class="hint">${esc(h.c.name)}</span></button>`).join('') : '<div class="hint">Олдсонгүй</div>';
+    qr.classList.add('on');
+  };
+  qi.addEventListener('input', () => { Q = qi.value; render(); showRes(); });
+  qi.addEventListener('focus', showRes);
+  qi.addEventListener('keydown', e => { if(e.key==='Escape'){ qi.value=''; Q=''; render(); showRes(); qi.blur(); } });
+  qr.addEventListener('mousedown', e => { const b = e.target.closest('button'); if(!b) return; e.preventDefault(); S.ui.classId = b.dataset.c; if(!['att','grades','sum','students'].includes(S.ui.view)) S.ui.view = 'grades'; qi.value = b.dataset.n; Q = b.dataset.n; save(); render(); qr.classList.remove('on'); });
+  document.addEventListener('mousedown', e => { if(!e.target.closest('.qbox')) qr.classList.remove('on'); });
+})();
 document.getElementById('selTerm').onchange = e => { S.ui.term = +e.target.value; save(); render(); };
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2200); }
 function backupBanner(){
