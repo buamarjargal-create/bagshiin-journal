@@ -89,7 +89,8 @@ input.sc{width:50px;text-align:center;padding:5px 4px;border-radius:6px;border:1
 input.sc:hover{border-color:#BCD0E6;background:#fff}
 input.sc:focus{background:#fff}
 input.sc.bad{border-color:var(--coral);background:var(--coral-l)}
-input.sc.abs{background:var(--coral-l);color:var(--coral);cursor:not-allowed;opacity:1}
+input.sc.abs{background:#F6D9CE;border:1px solid #E7A68D;color:#A8573D}
+input.sc.abs:hover,input.sc.abs:focus{background:#fff;border-color:var(--coral)}
 input.sc.exc{border:1px dashed var(--coral);color:var(--coral)}
 .ah{cursor:pointer;line-height:1.25}
 .tw td.dg1,.tw th.dg1{background-color:rgba(62,111,163,.055)}
@@ -312,7 +313,9 @@ const weekAtt = (a, sid) => { const c = S.classes.find(x => x.id===a.classId); c
 const absentOn = (a, sid) => isElect(a) ? !weekAtt(a, sid) : attMark(a, sid)==='т';
 const excusedOn = (a, sid) => ['ч','ө'].includes(attMark(a, sid));
 // Ч/Ө: анхдагч 0; нөхөж өгсөн оноог S.mk-д тусад нь хадгална
-const sc = (aid, sid) => { const a = S.assessments.find(x => x.id===aid); if(absentOn(a, sid) && !isElect(a)) return 0; const v = ((excusedOn(a, sid) ? (S.mk||{}) : S.scores)[aid]||{})[sid]; const n = v===undefined || v===null || v==='' ? null : +v; const held = Object.values((S.scores||{})[aid]||{}).some(x => x!==undefined && x!==null && x!==''); if(n==null && !absentOn(a, sid) && (excusedOn(a, sid) || (isElect(a) && a.cat==='sor' && held))) return 0; return n; };
+// Т (тасалсан, ердийн анги): анхдагч 0, гэхдээ засаж болно — засварласан оноо S.mk-д
+const truantOn = (a, sid) => !isElect(a) && attMark(a, sid)==='т';
+const sc = (aid, sid) => { const a = S.assessments.find(x => x.id===aid); const v = ((excusedOn(a, sid) || truantOn(a, sid) ? (S.mk||{}) : S.scores)[aid]||{})[sid]; const n = v===undefined || v===null || v==='' ? null : +v; const held = Object.values((S.scores||{})[aid]||{}).some(x => x!==undefined && x!==null && x!==''); if(n==null && (truantOn(a, sid) || (!absentOn(a, sid) && (excusedOn(a, sid) || (isElect(a) && a.cat==='sor' && held))))) return 0; return n; };
 function letter(p){ if(p==null) return '—'; for(const s of S.settings.scale) if(p >= s.min) return s.l; return S.settings.scale.at(-1).l; }
 function levelIdx(p){ if(p==null) return -1; return p>=90?4 : p>=80?3 : p>=70?2 : p>=60?1 : 0; }
 function calc(c, st, t){
@@ -624,7 +627,7 @@ function vGrades(){
   const rows = sortedStudents(c).map(s => {
     const r = calc(c,s,t);
     return `<tr><td>${esc(s.name)}${s.sub?`<span class="subcl">${esc(s.sub)}</span>`:''}</td>
-      ${as.map(a => { const v = sc(a.id,s.id); if(absentOn(a,s.id) && !isElect(a)) return `<td class="c ${dg(a)}"><input class="sc abs" value="0" disabled title="${isElect(a)?'Тэр долоо хоногт ирээгүй — тооцохгүй':'Тасалсан — оноо 0'}"></td>`; const ex = excusedOn(a,s.id); return `<td class="c ${dg(a)}"><input class="sc ${ex?'exc':''} ${v!=null && v>a.max?'bad':''}" ${ex?'title="Чөлөөтэй/өвчтэй — нөхөж өгсөн оноог бичиж болно"':''} data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; }).join('')}
+      ${as.map(a => { const v = sc(a.id,s.id); if(truantOn(a,s.id)) return `<td class="c ${dg(a)}"><input class="sc abs ${v!=null && v>a.max?'bad':''}" title="Тасалсан — анхдагч 0, нөхөж өгсөн бол засаж болно" data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; const ex = excusedOn(a,s.id); return `<td class="c ${dg(a)}"><input class="sc ${ex?'exc':''} ${v!=null && v>a.max?'bad':''}" ${ex?'title="Чөлөөтэй/өвчтэй — нөхөж өгсөн оноог бичиж болно"':''} data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; }).join('')}
       <td class="n" id="tot-${s.id}">${totCell(r)}</td></tr>`;
   }).join('');
   const avgRow = as.length ? `<tr><td style="color:var(--muted)">Дундаж</td>${as.map(a => { const v = c.students.map(s => sc(a.id,s.id)).filter(x => x!=null); return `<td class="c hint ${dg(a)}">${v.length? fmt(v.reduce((x,y)=>x+y,0)/v.length/a.max*100)+'%' : ''}</td>`; }).join('')}<td></td></tr>` : '';
@@ -634,7 +637,7 @@ function vGrades(){
       ${sortSel()}
     </div>
     ${as.length ? `<div class="tw"><table><thead><tr class="grp"><th rowspan="2">Сурагч</th>${grp}<th class="n" rowspan="2">Нийт</th></tr><tr class="sub2">${head}</tr></thead><tbody>${rows}${avgRow}</tbody></table></div>
-      <p class="hint">Хоосон нүд тооцоонд орохгүй (тэг биш). Ирцэд «Т» (тасалсан), «Ч» (чөлөөтэй), «Ө» (өвчтэй) тэмдэглэсэн сурагчийн тэр өдрийн бүх оноо автоматаар 0 болно. «Т»-ийн оноо түгжээтэй; «Ч», «Ө»-ийн оноог (тасархай хүрээтэй нүд) нөхөж өгсөн бол засаж болно. Баганын гарчиг дээр дарж засна.</p>`
+      <p class="hint">Хоосон нүд тооцоонд орохгүй (тэг биш). Ирцэд «Т» (тасалсан), «Ч» (чөлөөтэй), «Ө» (өвчтэй) тэмдэглэсэн сурагчийн тэр өдрийн бүх оноо автоматаар 0 болно. «Т»-ийн нүд улбар өнгөтэй, «Ч», «Ө»-ийн нүд тасархай хүрээтэй — нөхөж өгсөн бол аль алиныг нь засаж болно. Баганын гарчиг дээр дарж засна.</p>`
       : `<div class="card empty">Энэ улиралд үнэлгээ алга. «+ Үнэлгээ нэмэх» дарж сорил, лаборатори, даалгавар үүсгээрэй.</div>`}`;
 }
 function totCell(r){ return r.total==null ? '<span class="hint">—</span>' : `<b>${fmt(r.total,1)}</b> <span class="pill L-${r.L}">${r.L}</span>`; }
@@ -647,7 +650,7 @@ function bindGrades(){
     inp.addEventListener('change', () => {
       const a = S.assessments.find(x => x.id===inp.dataset.a);
       let v = inp.value.trim().replace(',','.');
-      const ST = inp.classList.contains('exc') ? (S.mk ||= {}) : S.scores;
+      const ST = (inp.classList.contains('exc') || inp.classList.contains('abs')) ? (S.mk ||= {}) : S.scores;
       ST[a.id] ||= {};
       if(v===''){ delete ST[a.id][inp.dataset.s]; }
       else if(isNaN(+v) || +v<0){ toast('Тоо оруулна уу'); inp.value=''; delete ST[a.id][inp.dataset.s]; }
