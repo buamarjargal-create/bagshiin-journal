@@ -89,8 +89,8 @@ input.sc{width:50px;text-align:center;padding:5px 4px;border-radius:6px;border:1
 input.sc:hover{border-color:#BCD0E6;background:#fff}
 input.sc:focus{background:#fff}
 input.sc.bad{border-color:var(--coral);background:var(--coral-l)}
-input.sc.abs{background:#F6D9CE;border:1px solid #E7A68D;color:#A8573D}
-input.sc.abs:hover,input.sc.abs:focus{background:#fff;border-color:var(--coral)}
+input.sc.abs,input.sc.tday{background:#F6D9CE;border:1px solid #E7A68D;color:#A8573D}
+input.sc.abs:hover,input.sc.abs:focus,input.sc.tday:hover,input.sc.tday:focus{background:#fff;border-color:var(--coral)}
 input.sc.exc{border:1px dashed var(--coral);color:var(--coral)}
 .ah{cursor:pointer;line-height:1.25}
 .tw td.dg1,.tw th.dg1{background-color:rgba(62,111,163,.055)}
@@ -627,7 +627,7 @@ function vGrades(){
   const rows = sortedStudents(c).map(s => {
     const r = calc(c,s,t);
     return `<tr><td>${esc(s.name)}${s.sub?`<span class="subcl">${esc(s.sub)}</span>`:''}</td>
-      ${as.map(a => { const v = sc(a.id,s.id); if(truantOn(a,s.id)) return `<td class="c ${dg(a)}"><input class="sc abs ${v!=null && v>a.max?'bad':''}" title="Тасалсан — анхдагч 0, нөхөж өгсөн бол засаж болно" data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; const ex = excusedOn(a,s.id); return `<td class="c ${dg(a)}"><input class="sc ${ex?'exc':''} ${v!=null && v>a.max?'bad':''}" ${ex?'title="Чөлөөтэй/өвчтэй — нөхөж өгсөн оноог бичиж болно"':''} data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; }).join('')}
+      ${as.map(a => { const v = sc(a.id,s.id); if(truantOn(a,s.id)) return `<td class="c ${dg(a)}"><input class="sc abs ${v!=null && v>a.max?'bad':''}" title="Тасалсан — анхдагч 0, нөхөж өгсөн бол засаж болно" data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; const ex = excusedOn(a,s.id); const td = isElect(a) && attMark(a,s.id)==='т'; return `<td class="c ${dg(a)}"><input class="sc ${ex?'exc':''} ${td?'tday':''} ${v!=null && v>a.max?'bad':''}" ${ex?'title="Чөлөөтэй/өвчтэй — нөхөж өгсөн оноог бичиж болно"':td?'title="Тасалсан — нөхөж өгсөн бол оноог бичиж болно"':''} data-a="${a.id}" data-s="${s.id}" value="${v==null?'':v}" inputmode="decimal"></td>`; }).join('')}
       <td class="n" id="tot-${s.id}">${totCell(r)}</td></tr>`;
   }).join('');
   const avgRow = as.length ? `<tr><td style="color:var(--muted)">Дундаж</td>${as.map(a => { const v = c.students.map(s => sc(a.id,s.id)).filter(x => x!=null); return `<td class="c hint ${dg(a)}">${v.length? fmt(v.reduce((x,y)=>x+y,0)/v.length/a.max*100)+'%' : ''}</td>`; }).join('')}<td></td></tr>` : '';
