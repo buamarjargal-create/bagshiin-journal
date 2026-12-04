@@ -327,38 +327,9 @@ function calc(c, st, t){
     if(elect && !cas.length && /ирц/i.test(cat.name)){
       // Сонгон: «Ирц» ангилалд үнэлгээ байхгүй бол 7 хоногийн ирцийн хувийг (3 цаг = 100%) авна
       const ap = attOf(c, st, t).pct; if(ap!=null){ got = ap; max = 100; }
-    } else if(elect){
-      // Сонгон: 7 хоног бүрийн бүтэн оноо = сорил 1 удаа, бусад нь perWeek удаа (10 сонгон: идэвх 3×3=9, ГД 3×2=6, дэвтэр 3×5=15; 11 сонгон: 2 удаа).
-      // Ирсэн өдрүүдийн оноог нэмнэ; дутуу ирвэл оноо нь буурна; ирээгүй 7 хоног 0. Хуваарь нь ELECT_END хүртэлх бүх 7 хоног.
-      // 100-аас хасах: дууссан 7 хоногт авч чадаагүй оноо хасагдана; явагдаж буй 7 хоногт зөвхөн бичигдсэн онооны дутуу хасагдана.
-      const W = electWeeks(c, t);
-      const unit = cas.length ? Math.max(...cas.map(a => +a.max||0)) : 0;
-      const wmax = cat.id==='sor' ? unit : unit*perWeek(c);
-      const wk = {};
-      for(const a of cas) (wk[weekKey(a.date||'')] ||= []).push(a);
-      let lost = 0;
-      for(const k of W){
-        max += wmax;
-        const list = wk[k] || [];
-        const ent = list.map(a => ({a, v: ((excusedOn(a, st.id) ? (S.mk||{}) : S.scores)[a.id]||{})[st.id]})).filter(x => !(x.v===undefined || x.v===null || x.v==='')).map(x => ({m:+x.a.max, v:+x.v}));
-        const gotK = !ent.length ? 0 : cat.id==='sor' ? Math.max(...ent.map(x => x.v)) : Math.min(ent.reduce((s,x) => s+x.v, 0), wmax);
-        if(weekDone(k)) lost += wmax - gotK;
-        else if(ent.length) lost += Math.max(0, (cat.id==='sor' ? unit : Math.min(ent.reduce((s,x) => s+x.m, 0), wmax)) - gotK);
-      }
-      got = max - lost;
     } else {
-      // Үндсэн анги: 100-аас хасах. Бүх үнэлгээний оноо нийт дүнд орно; өнгөрсөн, дүн тавигдсан үнэлгээнд авч чадаагүй оноо хасагдана.
-      // Ирээдүйн болон хараахан дүн тавиагүй үнэлгээ юу ч хасахгүй (үлдсэнийг бүгдийг авбал гарах дүн харагдана).
-      let lost = 0; const td = today();
-      for(const a of cas){
-        max += +a.max;
-        if((a.date||'') > td) continue;
-        const held = Object.values((S.scores||{})[a.id]||{}).some(x => x!==undefined && x!==null && x!=='');
-        const v = sc(a.id, st.id);
-        if(!held && v==null) continue;
-        lost += +a.max - (v==null ? 0 : v);
-      }
-      got = max - lost;
+      // Энгийн тооцоо: зөвхөн оноо бичигдсэн нүднүүд орно (хоосон нүд тооцогдохгүй).
+      for(const a of cas){ const v = sc(a.id, st.id); if(v==null) continue; got += v; max += +a.max; }
     }
     per[cat.id] = max>0 ? got/max*100 : null;
     if(max>0 && +cat.w>0){ tw += +cat.w; acc += per[cat.id]*cat.w; }
@@ -398,7 +369,9 @@ function attOf(c, st, t){
       const k = weekKey(d); wk[k] = (wk[k]||0) + (['т','ч','ө'].includes(m) ? 0 : h); }
     const W = electWeeks(c, t);
     const nw = perWeek(c);
-    const pct = W.length ? 100 - W.reduce((sum,k) => sum + (weekDone(k) ? nw - Math.min(wk[k]||0,nw) : 0), 0) / (nw*W.length) * 100 : null;
+    // Энгийн: ирц бүртгэгдсэн 7 хоногуудын дундаж (7 хоногт nw цаг = 100%)
+    const ks = Object.keys(wk);
+    const pct = ks.length ? ks.reduce((sum,k) => sum + Math.min(wk[k],nw)/nw*100, 0) / ks.length : null;
     return {n, т, ч, ө, х, pct};
   }
   for(const d in days){ const r = days[d]; if(r.term!==t) continue; n++; const m = r.m[st.id]; if(m==='т')т++; else if(m==='ч')ч++; else if(m==='ө')ө++; else if(m==='х')х++; }
